@@ -439,7 +439,6 @@ html[data-theme="dark"] .vrow.gstart td{border-top-color:#64748b}
 
   <div id="result" style="margin: 6px 0 14px; padding: 0;">
     <div class="tabs">
-      <button type="button" class="tab-orig" onclick="show('s2',this)">Ringkasan</button>
       <button class="tab-orig active" onclick="show('s0',this)">Transaksi</button>
       <button type="button" class="tab-orig" onclick="show('s1',this)">Penjualan / Faktur</button>
       <div class="subdd" id="subDd"><button type="button" class="subdd-btn" onclick="toggleSubDd(event)"><span id="subDdLabel">Transaksi</span><span class="chev">▼</span></button><div class="subdd-menu" id="subDdMenu"></div></div>
@@ -507,30 +506,6 @@ html[data-theme="dark"] .vrow.gstart td{border-top-color:#64748b}
         </div>
       </div>
       <div id="panel_x" class="view" style="display:none"><div class="tablebox" id="xbox"></div></div>
-      <div id="panel_s2" class="view" style="display:none">
-        <div class="ringkasan-wrap" id="ringkasanRoot">
-          <div class="rk-cards" id="rkCards"></div>
-          <div class="rk-panels">
-            <div class="rk-panel">
-              <div class="rk-panel-head">
-                <h3><span class="bar"></span> PENJUALAN FITRI</h3>
-                <span class="rk-badge">PRODUK ANDALAN</span>
-              </div>
-              <div class="rk-panel-body" id="rkFitriBody"></div>
-            </div>
-            <div class="rk-panel">
-              <div class="rk-panel-head">
-                <h3><span class="bar"></span> RUPA RUPA</h3>
-                <div class="rk-actions">
-                  <input type="search" class="rk-search" id="rkRupaSearch" placeholder="Cari produk..." oninput="onRkRupaSearch()" style="width:160px;height:28px;padding:4px 10px;font-size:11.5px">
-                  <span class="rk-badge">SEMUA PRODUK</span>
-                </div>
-              </div>
-              <div class="rk-panel-body" id="rkRupaBody"></div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </main>
@@ -1595,11 +1570,6 @@ function updateSummary(){
   document.getElementById('p').textContent  = (R.produkCount||0).toLocaleString('id-ID');
   document.getElementById('q').textContent  = (R.qty||0).toLocaleString('id-ID');
   document.getElementById('s').textContent  = rp(R.sales || 0);
-  // refresh Ringkasan jika sub-tab sedang aktif
-  if (typeof activeSubTab !== 'undefined' && activeSubTab === 's2' && typeof buildRingkasan === 'function'){
-    rkCacheKey = '';
-    buildRingkasan();
-  }
 }
 
 let activeSubTab = 's0';
@@ -1610,9 +1580,10 @@ const FAKTUR_COLS = [
   {k:'no',label:'NO'},{k:'tgl',label:'TANGGAL'},{k:'faktur',label:'NO. FAKTUR'},
   {k:'sales',label:'SALES'},{k:'produk',label:'PRODUK'},{k:'qty',label:'QTY'},{k:'satuan',label:'SATUAN'},
   {k:'hjual',label:'HARGA JUAL'},{k:'disc',label:'DISC'},{k:'total',label:'TOTAL'},
-  {k:'nominal',label:'NOMINAL FAKTUR'},{k:'profit',label:'PROFIT PER FAKTUR'},{k:'bayar',label:'PEMBAYARAN'},
-  {k:'customer',label:'CUSTOMER'},{k:'alamat',label:'ALAMAT'},{k:'kdcustomer',label:'KODE CUSTOMER'}
+  {k:'nominal',label:'NOMINAL FAKTUR'},{k:'customer',label:'CUSTOMER'},{k:'alamat',label:'ALAMAT'},
+  {k:'bayar',label:'PEMBAYARAN'},{k:'kdcustomer',label:'KODE CUSTOMER'},{k:'profit',label:'PROFIT PER FAKTUR'}
 ];
+const numId = x => Math.round(N(x)).toLocaleString('id-ID');
 
 function show(t, b){
   activeSubTab = t || 's0';
@@ -1627,7 +1598,7 @@ function show(t, b){
   const fp = document.getElementById('filterPicker');
   if (p0) p0.style.display = 'none';
   if (p1) p1.style.display = 'none';
-  if (p2) p2.style.display = 'none';
+  if (p2) p2.style.display = 'none'; /* panel Ringkasan dihapus dari UI */
   if (activeSubTab === 's1'){
     if (p1) p1.style.display = 'flex';
     if (cp) cp.style.display = 'none';
@@ -1640,11 +1611,6 @@ function show(t, b){
     if (btnT) btnT.classList.toggle('active', s1ViewMode === 'table');
     if (btnC) btnC.classList.toggle('active', s1ViewMode === 'card');
     applyS1ViewMode();
-  } else if (activeSubTab === 's2'){
-    if (p2) p2.style.display = 'flex';
-    if (cp) cp.style.display = 'none';
-    if (vmt) vmt.classList.add('hidden');
-    buildRingkasan();
   } else {
     if (p0) p0.style.display = 'flex';
     if (cp) cp.style.display = 'block';
@@ -1684,17 +1650,18 @@ function buildS1RowCache(){
     if (nf){
       if (isFirst){
         if (hasNom){
-          nominalCell = rp(fakturNominalMap[nf]);
-          profitCell = rp(fakturProfitMap[nf] || 0);
+          nominalCell = numId(fakturNominalMap[nf]);
+          profitCell = numId(fakturProfitMap[nf] || 0);
         } else {
           nominalCell = '<span class="rb-tag">BATAL</span>';   // seluruh item faktur ini BATAL
         }
       }
     } else if (!x._b){
-      nominalCell = rp(N(x.Total));
-      profitCell = rp(N(x.Total) - N(x.Jumlah) * N(x['Harga Beli']));
+      nominalCell = numId(N(x.Total));
+      profitCell = numId(N(x.Total) - N(x.Jumlah) * N(x['Harga Beli']));
     }
     const neg = !x._b && (N(x.Total) < 0 || N(x.Jumlah) < 0);
+    /* Urutan kolom sesuai layout: NO TANGGAL NO.FAKTUR SALES PRODUK QTY SATUAN HARGA JUAL DISC TOTAL NOMINAL FAKTUR CUSTOMER ALAMAT PEMBAYARAN KODE CUSTOMER PROFIT PER FAKTUR */
     const cells = [
       i+1,
       isFirst ? fmtTgl(x.Tanggal) : '',
@@ -1703,20 +1670,21 @@ function buildS1RowCache(){
       x.Produk || '',
       N(x.Jumlah),
       x.Satuan || '',
-      rp(N(x['Harga Jual'])),
-      rp(N(x.Discount)),
-      rp(N(x.Total)),
+      numId(N(x['Harga Jual'])),
+      numId(N(x.Discount)),
+      numId(N(x.Total)),
       nominalCell,
-      profitCell,
-      isFirst ? (x.Pembayaran || '') : '',
       isFirst ? (x.Customer || '') : '',
       isFirst ? (x.Alamat || '') : '',
-      isFirst ? (x['Kd Customer'] || '') : ''
+      isFirst ? (x.Pembayaran || '') : '',
+      isFirst ? (x['Kd Customer'] || '') : '',
+      profitCell
     ];
     const cls = 'vrow' + (isFirst && i > 0 ? ' gstart' : '') + (x._b ? ' rb-struck' : '') + (neg ? ' rb-neg' : '');
     s1RowCache[i] = '<tr class="' + cls + '">' + cells.map((v,ci) => {
-      const num = (ci===5 || (ci>=7 && ci<=11));
-      return '<td class="' + (num?'num':'') + '"' + (ci===2 ? ' style="white-space:nowrap"' : (ci===10||ci===11) ? ' style="font-weight:700"' : '') + '>' + (v==null||v===''?'':v) + '</td>';
+      const num = (ci===5 || (ci>=7 && ci<=10) || ci===15);
+      const bold = (ci===10 || ci===15);
+      return '<td class="' + (num?'num':'') + '"' + (ci===2 ? ' style="white-space:nowrap"' : bold ? ' style="font-weight:700"' : '') + '>' + (v==null||v===''?'':v) + '</td>';
     }).join('') + '</tr>';
   }
 }
@@ -1733,9 +1701,9 @@ function buildPanelS1(){
     const nf = String(x['No. Faktur']??'').trim();
     if (nf && !seen[nf]){ seen[nf]=1; sumNom += (fakturNominalMap[nf]||0); sumProf += (fakturProfitMap[nf]||0); }
   });
-  const totCells = ['TOTAL','','','','',sumQty,'','','',rp(sumLine),rp(sumNom),rp(sumProf),'','','',''];
-  s1FootHtml = totCells.map((v,ci) => '<td class="' + ((ci===5||ci===9||ci===10||ci===11)?'num':'') + '">' + v + '</td>').join('');
-  const widths = [36,78,130,72,120,42,52,90,72,95,115,110,95,110,120,100];
+  const totCells = ['TOTAL','','','','',sumQty,'','','',numId(sumLine),numId(sumNom),'','','','',numId(sumProf)];
+  s1FootHtml = totCells.map((v,ci) => '<td class="' + ((ci===5||ci===9||ci===10||ci===15)?'num':'') + '">' + v + '</td>').join('');
+  const widths = [36,78,130,72,120,42,52,90,72,95,115,110,120,95,100,110];
   s1Cols = widths.map(w => '<col style="width:'+w+'px">').join('');
   box.innerHTML = '<table style="table-layout:fixed;contain:layout style"><colgroup>' + s1Cols + '</colgroup><thead><tr>' + head + '</tr></thead><tbody id="s1tbody"></tbody></table>';
   const ft = document.getElementById('s1foot');
@@ -2131,14 +2099,14 @@ function saveExcelFaktur(){
       N(x.Discount),
       N(x.Total),
       nominal === '' ? '' : N(nominal),
-      profit === '' ? '' : N(profit),
-      x.Pembayaran || '',
       x.Customer || '',
       x.Alamat || '',
-      x['Kd Customer'] || ''
+      x.Pembayaran || '',
+      x['Kd Customer'] || '',
+      profit === '' ? '' : N(profit)
     ]);
   });
-  const totalRow = ['TOTAL','','','','',sumQty,'','','',sumLine,sumNom,sumProf,'','','',''];
+  const totalRow = ['TOTAL','','','','',sumQty,'','','',sumLine,sumNom,'','','','',sumProf];
   const w = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet([head, ...rows, totalRow]);
   XLSX.utils.book_append_sheet(w, ws, 'Penjualan_Faktur');
@@ -2448,7 +2416,7 @@ window.__SCAN_GET_MONTHS = async function(){
 
 <script>
 /* ===== Sub-tab dropdown + tampilan rekap tambahan ===== */
-var SUBTABS=[['s2','Ringkasan'],['s0','Transaksi'],['s1','Faktur'],['x:data_bulanan','Data Bulanan']];
+var SUBTABS=[['s0','Transaksi'],['s1','Faktur'],['x:data_bulanan','Data Bulanan']];
 var xKey='';
 function toggleSubDd(e){ if(e) e.stopPropagation(); document.getElementById('subDd').classList.toggle('open'); }
 function closeSubDd(){ var d=document.getElementById('subDd'); if(d) d.classList.remove('open'); }
@@ -2461,7 +2429,7 @@ function syncSubDd(key){
 function pickSub(key){
   closeSubDd();
   if(key.indexOf('x:')===0){ showX(key.slice(2)); return; }
-  var nm={s0:'Transaksi',s1:'Penjualan / Faktur',s2:'Ringkasan'}[key];
+  var nm={s0:'Transaksi',s1:'Penjualan / Faktur'}[key];
   var btn=Array.prototype.filter.call(document.querySelectorAll('.tabs > button.tab-orig'),function(b){return b.textContent.trim()===nm})[0];
   show(key,btn);
 }
