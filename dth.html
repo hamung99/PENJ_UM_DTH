@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DTH Dashboard">
+    <meta name="description" content="Dashboard analisis dan monitoring Droping Harian (DTH)">
+    <title>DTH Dashboard - Droping Harian</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dexie/3.2.4/dexie.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #94a3b8;
+            --text-secondary: #64748b;
+            --hover: #f8fafc;
+            --header-bg: #ffffff;
+            --input-bg: #ffffff;
+            --badge-bg: #f1f5f9;
+            --badge-text: #475569;
+            --table-head: #f8fafc;
+            --scroll: #cbd5e1;
+            --menu-bg: #ffffff;
+            --danger: #ef4444;
+            --danger-hover: #fef2f2;
+        }
+        .dark {
+            --bg: #0a0f1a;
+            --surface: #182234;
+            --border: #2f3d54;
+            --text: #eef2f8;
+            --text-muted: #7688a3;
+            --text-secondary: #a3b1c6;
+            --hover: #212e44;
+            --header-bg: #131c2b;
+            --input-bg: #0e1524;
+            --badge-bg: #2a374d;
+            --badge-text: #dbe3f0;
+            --table-head: #1d2839;
+            --scroll: #4b5870;
+            --menu-bg: #182234;
+            --danger: #f87171;
+            --danger-hover: #3a1113;
+        }
+        .dark .surface,
+        .dark .menu-panel {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.02);
+        }
+        .dark .header-bar {
+            box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+        }
+        .dark .sticky-header th {
+            box-shadow: inset 0 -1px 0 var(--border);
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .table-container { height: 520px; max-height: 520px; overflow-y: auto; position: relative; }
+        .vrow td { height: 32px; box-sizing: border-box; padding-top: 6px; padding-bottom: 6px; }
+        .table-container::-webkit-scrollbar { width: 5px; }
+        .table-container::-webkit-scrollbar-track { background: transparent; }
+        .table-container::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 3px; }
+        .sticky-header th { position: sticky; top: 0; z-index: 10; background: var(--table-head); }
+        /* Virtual scroll berbasis transform: header dipisah dari body agar tidak
+           ikut ter-transform (transform pada ancestor akan merusak position:sticky). */
+        .vtable-fixed { table-layout: fixed; }
+        .vtable-header-outer { overflow: hidden; padding-right: 6px; box-sizing: content-box; }
+        .vscroll-sizer { position: absolute; top: 0; left: 0; width: 1px; visibility: hidden; pointer-events: none; }
+        .vscroll-body-table { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+        .number-cell { font-variant-numeric: tabular-nums; }
+        .badge-minyak { background: #eff6ff; color: #1d4ed8; }
+        .dark .badge-minyak { background: #1e3a5f; color: #93c5fd; }
+        .badge-rupa2 { background: #fefce8; color: #a16207; }
+        .dark .badge-rupa2 { background: #422006; color: #fcd34d; }
+        .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #2563eb; border-radius: 2px; transition: width 0.25s ease; }
+        .pulse-dot { display: inline-block; width: 6px; height: 6px; background: #2563eb; border-radius: 50%; animation: pulse 1.4s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .toast { position: fixed; bottom: 20px; right: 20px; z-index: 9999; animation: slideUp 0.25s ease; }
+        @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .install-btn { position: fixed; bottom: 20px; left: 20px; z-index: 9999; }
+        .dropdown-menu { display: none; }
+        .dropdown-menu.show { display: block; }
+        .surface { background: var(--surface); border-color: var(--border); }
+        .header-bar { background: var(--header-bg); border-color: var(--border); }
+        .text-main { color: var(--text); }
+        .text-muted { color: var(--text-muted); }
+        .text-sec { color: var(--text-secondary); }
+        .input-field { background: var(--input-bg); border-color: var(--border); color: var(--text); }
+        .menu-panel { background: var(--menu-bg); border-color: var(--border); }
+        .hover-row:hover { background: var(--hover); }
+        .badge-sm { background: var(--badge-bg); color: var(--badge-text); }
+        /* Garis pembatas baris tabel (divide-y) default ikut currentColor (warna teks),
+           yang jadi terlalu terang di mode gelap. Set eksplisit ke warna border yang redup. */
+        #salesmanSummaryBody.divide-y > tr + tr,
+        #dataTableBody.divide-y > tr + tr {
+            border-color: var(--border);
+        }
+        .dark #salesmanSummaryBody.divide-y > tr + tr,
+        .dark #dataTableBody.divide-y > tr + tr {
+            border-color: rgba(255,255,255,0.06);
+        }
+
+        /* ===== Dashboard cards (model tipis) ===== */
+        .dth-dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            width: 100%;
+        }
+        @media (max-width: 1024px) {
+            .dth-dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .dth-dashboard-grid { grid-template-columns: 1fr; }
+        }
+        .dth-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+            cursor: default;
+        }
+        .dth-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.05);
+        }
+        .dark .dth-card {
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        .dark .dth-card:hover {
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+        .dth-icon-wrapper {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .dth-icon-blue { background: rgba(59, 130, 246, 0.08); color: #3b82f6; }
+        .dth-icon-green { background: rgba(16, 185, 129, 0.08); color: #10b981; }
+        .dth-icon-orange { background: rgba(245, 158, 11, 0.08); color: #f59e0b; }
+        .dth-icon-purple { background: rgba(139, 92, 246, 0.08); color: #8b5cf6; }
+        .dth-icon-wrapper svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 1.2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .dth-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+            width: 100%;
+            min-width: 0;
+        }
+        .dth-card-label {
+            font-size: 10px;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .dth-card-value {
+            font-size: 16px;
+            font-weight: 300;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.25;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header slim: tanpa judul & tanpa toggle tema (tema dari header parent) -->
+    <header id="dthSlimHeader" class="header-bar border-b sticky top-0 z-50">
+        <div class="w-full px-4 lg:px-5">
+            <div class="flex items-center justify-end h-10 gap-2">
+                <span id="dbStatus" class="hidden text-[11px] text-sec badge-sm px-2 py-0.5 rounded whitespace-nowrap">
+                        <i class="fas fa-database mr-1 opacity-60"></i><span id="dbCount">0</span> tersimpan
+                    </span>
+                <div class="relative" id="menuWrapper">
+                        <button onclick="toggleMenu()" id="menuBtn"
+                                class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-medium px-3 py-1.5 rounded-md transition">
+                            <i class="fas fa-bars text-[10px]"></i>
+                            Menu
+                            <i class="fas fa-chevron-down text-[9px] opacity-60"></i>
+                        </button>
+                        <div id="dropdownMenu" class="dropdown-menu absolute right-0 mt-1 w-56 menu-panel rounded-md shadow-lg border py-1 z-50">
+                            <button onclick="document.getElementById('fileInput').click(); closeMenu();"
+                                    class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2">
+                                <i class="fas fa-upload w-3.5 text-muted"></i> Upload Excel
+                            </button>
+                            <button onclick="document.getElementById('jsonInput').click(); closeMenu();"
+                                    class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2">
+                                <i class="fas fa-file-code w-3.5 text-muted"></i> Import JSON
+                            </button>
+                            <div class="border-t my-1" style="border-color:var(--border)"></div>
+
+                            <!-- Backup JSON -->
+                            <button onclick="saveBackupJSON(); closeMenu();"
+                                    class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2">
+                                <i class="fas fa-save w-3.5 text-indigo-500"></i> Save Backup JSON
+                            </button>
+                            <button onclick="document.getElementById('backupJsonInput').click(); closeMenu();"
+                                    class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2">
+                                <i class="fas fa-file-import w-3.5 text-blue-500"></i> Load Backup JSON
+                            </button>
+                            <label class="w-full flex items-center gap-2 px-3.5 py-2 text-xs text-main hover-row cursor-pointer select-none">
+                                <input type="checkbox" id="autoSaveToggle" onchange="toggleAutoSave()" class="w-3.5 h-3.5 accent-blue-600">
+                                <span class="flex items-center gap-2"><i class="fas fa-sync-alt w-3.5 text-muted"></i> Auto Save Backup JSON</span>
+                            </label>
+                            <p id="autoSaveStatus" class="px-3.5 pb-1.5 text-[10px] text-muted leading-snug">
+                                Nonaktif — pilih folder backup untuk mengaktifkan
+                            </p>
+                            <button onclick="pickBackupFolder(); closeMenu();"
+                                    class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2">
+                                <i class="fas fa-folder-open w-3.5 text-amber-500"></i> Pilih Folder Backup
+                            </button>
+                            <button onclick="restoreFromBackupFolder(); closeMenu();"
+                                    class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2">
+                                <i class="fas fa-history w-3.5 text-blue-500"></i> Pulihkan dari Folder Backup
+                            </button>
+                            <p id="backupFolderStatus" class="px-3.5 pb-1.5 text-[10px] text-muted leading-snug">
+                                Folder backup: belum dipilih
+                            </p>
+                            <div class="border-t my-1" style="border-color:var(--border)"></div>
+
+                            <button onclick="exportToExcel(); closeMenu();" id="btnExport"
+                                    class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2 hidden">
+                                <i class="fas fa-file-excel w-3.5 text-emerald-500"></i> Export Semua (Excel)
+                            </button>
+                            <button onclick="exportToCSV(); closeMenu();" id="btnExportCsv"
+                                    class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2 hidden">
+                                <i class="fas fa-file-csv w-3.5 text-emerald-500"></i> Export Semua (CSV)
+                            </button>
+                            <div class="border-t my-1" id="exportMonthDivider" style="display:none;border-color:var(--border)"></div>
+                            <div id="exportMonthList" class="hidden"></div>
+
+                            <!-- Hapus Data -->
+                            <div class="border-t my-1" id="deleteDivider" style="display:none;border-color:var(--border)"></div>
+                            <div id="deleteSection" class="hidden">
+                                <p class="px-3.5 pt-1.5 pb-0.5 text-[10px] font-medium text-muted uppercase tracking-wider">Hapus Data</p>
+                                <button onclick="deleteAllData(); closeMenu();"
+                                        class="w-full text-left px-3.5 py-2 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2">
+                                    <i class="fas fa-trash w-3.5"></i> Hapus Semua Data
+                                </button>
+                                <div id="deleteMonthList"></div>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    </header>
+
+    <input type="file" id="fileInput" accept=".xlsx,.xls" class="hidden" onchange="handleFile(event)">
+    <input type="file" id="jsonInput" accept=".json" class="hidden" onchange="handleJson(event)">
+    <input type="file" id="backupJsonInput" accept=".json" class="hidden" onchange="handleJson(event)">
+
+    <main class="w-full px-4 lg:px-5 py-4">
+
+        <div id="uploadArea" class="text-center py-14">
+            <div class="surface rounded-lg border p-8 max-w-md mx-auto">
+                <div class="badge-sm w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-cloud-upload-alt text-xl text-muted"></i>
+                </div>
+                <h2 class="text-base font-semibold text-main mb-1">Upload File DTH</h2>
+                <p class="text-xs text-sec mb-5">Upload file Excel (.xlsx) atau JSON hasil parsing</p>
+                <div class="flex justify-center gap-2">
+                    <button onclick="document.getElementById('fileInput').click()"
+                            class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2 rounded-md font-medium transition">
+                        <i class="fas fa-file-excel mr-1"></i> Pilih Excel
+                    </button>
+                    <button onclick="document.getElementById('jsonInput').click()"
+                            class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-4 py-2 rounded-md font-medium transition">
+                        <i class="fas fa-file-code mr-1"></i> Import JSON
+                    </button>
+                </div>
+                <p class="mt-4 text-[11px] text-muted">
+                    File besar? Jalankan <code class="badge-sm px-1 rounded">run.bat</code> lalu Import JSON.
+                </p>
+            </div>
+        </div>
+
+        <div id="loadingArea" class="hidden text-center py-16">
+            <div class="max-w-xs mx-auto">
+                <div class="flex items-center justify-center gap-1.5 mb-3">
+                    <span class="pulse-dot"></span>
+                    <span class="pulse-dot" style="animation-delay:0.2s"></span>
+                    <span class="pulse-dot" style="animation-delay:0.4s"></span>
+                </div>
+                <p class="text-main font-medium text-sm" id="loadingTitle">Memproses data...</p>
+                <p class="text-[11px] text-muted mt-0.5" id="loadingText">Membaca file...</p>
+                <div class="progress-bar mt-3 mx-auto w-40">
+                    <div class="progress-fill" id="progressBar" style="width:0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboardArea" class="hidden fade-in">
+
+            <!-- Cards (model tipis) -->
+            <div class="dth-dashboard-grid mb-4">
+                <div class="dth-card">
+                    <div class="dth-icon-wrapper dth-icon-blue">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </div>
+                    <div class="dth-card-content">
+                        <span class="dth-card-label">Total Faktur</span>
+                        <span class="dth-card-value" id="totalFaktur">0</span>
+                    </div>
+                </div>
+                <div class="dth-card">
+                    <div class="dth-icon-wrapper dth-icon-green">
+                        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+                    </div>
+                    <div class="dth-card-content">
+                        <span class="dth-card-label">Grand Total</span>
+                        <span class="dth-card-value" id="grandTotal">Rp 0</span>
+                    </div>
+                </div>
+                <div class="dth-card">
+                    <div class="dth-icon-wrapper dth-icon-orange">
+                        <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                    </div>
+                    <div class="dth-card-content">
+                        <span class="dth-card-label">Total Minyak</span>
+                        <span class="dth-card-value" id="totalMinyak">Rp 0</span>
+                    </div>
+                </div>
+                <div class="dth-card">
+                    <div class="dth-icon-wrapper dth-icon-purple">
+                        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    </div>
+                    <div class="dth-card-content">
+                        <span class="dth-card-label">Total Rupa2</span>
+                        <span class="dth-card-value" id="totalRupa2">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-2 items-end mb-4">
+                <div class="min-w-[120px]">
+                    <label class="block text-[10px] font-medium text-muted mb-0.5">Bulan</label>
+                    <select id="filterBulan" onchange="applyFilters()" class="w-full border rounded px-2 py-1 text-xs input-field focus:ring-1 focus:ring-blue-500 outline-none">
+                        <option value="">Semua Bulan</option>
+                    </select>
+                </div>
+                <div class="min-w-[120px]">
+                    <label class="block text-[10px] font-medium text-muted mb-0.5">Tanggal Dropping</label>
+                    <select id="filterTanggal" onchange="applyFilters()" class="w-full border rounded px-2 py-1 text-xs input-field focus:ring-1 focus:ring-blue-500 outline-none">
+                        <option value="">Semua Tanggal</option>
+                    </select>
+                </div>
+                <div class="min-w-[120px]">
+                    <label class="block text-[10px] font-medium text-muted mb-0.5">Salesman</label>
+                    <select id="filterSalesman" onchange="applyFilters()" class="w-full border rounded px-2 py-1 text-xs input-field focus:ring-1 focus:ring-blue-500 outline-none">
+                        <option value="">Semua Salesman</option>
+                    </select>
+                </div>
+                <div class="min-w-[130px]">
+                    <label class="block text-[10px] font-medium text-muted mb-0.5">Filter Minyak / Rupa2</label>
+                    <select id="filterKet" onchange="applyFilters()" class="w-full border rounded px-2 py-1 text-xs input-field focus:ring-1 focus:ring-blue-500 outline-none">
+                        <option value="">Semua Kategori</option>
+                        <option value="MINYAK">🛢️ Minyak</option>
+                        <option value="RUPA2">📦 Rupa-Rupa</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[160px]">
+                    <label class="block text-[10px] font-medium text-muted mb-0.5">Cari</label>
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-2 top-1/2 -translate-y-1/2 text-muted text-[10px]"></i>
+                        <input type="text" id="searchInput" oninput="debouncedApplyFilters()"
+                               placeholder="Outlet / Faktur / Alamat..."
+                               class="w-full border rounded pl-7 pr-2 py-1 text-xs input-field focus:ring-1 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <button onclick="resetFilters()" class="px-2.5 py-1 badge-sm hover:opacity-80 rounded text-xs font-medium transition">
+                    <i class="fas fa-undo text-[10px] mr-0.5"></i> Reset
+                </button>
+                <div id="dthFilterActions" class="flex items-center gap-2 ml-auto flex-shrink-0"></div>
+            </div>
+
+            <!-- Ringkasan per Salesman -->
+            <div class="surface rounded-md border mb-4">
+                <div class="px-3 py-2 border-b flex items-center justify-between" style="border-color:var(--border)">
+                    <h3 class="text-xs font-semibold text-main flex items-center gap-1.5">
+                        <i class="fas fa-users text-muted text-[10px]"></i> Ringkasan per Salesman
+                    </h3>
+                    <div class="flex items-center gap-1.5">
+                        <select id="exportSalesmanMonth" class="border rounded px-1.5 py-0.5 text-[11px] input-field outline-none">
+                            <option value="">Semua Bulan</option>
+                        </select>
+                        <button onclick="exportSalesmanExcel()" class="text-[11px] px-2 py-0.5 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:opacity-80 rounded font-medium transition">
+                            <i class="fas fa-file-excel mr-0.5"></i> Excel
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs">
+                        <thead>
+                            <tr class="text-[10px] uppercase tracking-wider text-muted border-b" style="border-color:var(--border)">
+                                <th class="text-left px-3 py-1.5 font-medium">Salesman</th>
+                                <th class="text-right px-3 py-1.5 font-medium">Jumlah</th>
+                                <th class="text-right px-3 py-1.5 font-medium">Minyak</th>
+                                <th class="text-right px-3 py-1.5 font-medium">Rupa2</th>
+                                <th class="text-right px-3 py-1.5 font-medium">Total Tagihan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesmanSummaryBody" class="divide-y" style="border-color:var(--border)"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Detail Faktur -->
+            <div class="surface rounded-md border">
+                <div class="px-3 py-2 border-b flex items-center justify-between" style="border-color:var(--border)">
+                    <h3 class="text-xs font-semibold text-main flex items-center gap-1.5">
+                        <i class="fas fa-table text-muted text-[10px]"></i>
+                        Detail Faktur
+                        <span id="recordCount" class="badge-sm text-[10px] px-1.5 py-0.5 rounded-full font-medium">0 records</span>
+                    </h3>
+                    <div class="flex items-center gap-1.5">
+                        <select id="exportDetailMonth" class="border rounded px-1.5 py-0.5 text-[11px] input-field outline-none">
+                            <option value="">Semua Bulan</option>
+                        </select>
+                        <button onclick="exportDetailExcel()" class="text-[11px] px-2 py-0.5 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:opacity-80 rounded font-medium transition">
+                            <i class="fas fa-file-excel mr-0.5"></i> Excel
+                        </button>
+                    </div>
+                </div>
+                <div class="vtable-header-outer">
+                    <table class="w-full text-xs vtable-fixed">
+                        <colgroup>
+                            <col style="width:4%"><col style="width:10%"><col style="width:17%"><col style="width:17%">
+                            <col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:8%">
+                            <col style="width:11%"><col style="width:8%">
+                        </colgroup>
+                        <thead>
+                            <tr class="text-[10px] uppercase tracking-wider text-muted border-b" style="border-color:var(--border)">
+                                <th class="text-left px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('no')">No</th>
+                                <th class="text-left px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('no_faktur')">No Faktur</th>
+                                <th class="text-left px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('nama_outlet')">Nama Outlet</th>
+                                <th class="text-left px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('alamat')">Alamat</th>
+                                <th class="text-left px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('salesman')">Salesman</th>
+                                <th class="text-left px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('tanggal_dropping')">Tgl Drop</th>
+                                <th class="text-left px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('tgl_nota')">Tgl Nota</th>
+                                <th class="text-left px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('tgl_tempo')">Tgl Tempo</th>
+                                <th class="text-right px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('tagihan')">Tagihan</th>
+                                <th class="text-center px-2.5 py-1.5 font-medium cursor-pointer hover:opacity-70" onclick="sortBy('ket')">Ket</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+                <div class="table-container" id="tableScrollContainer">
+                    <div id="vscrollSizer" class="vscroll-sizer"></div>
+                    <table class="w-full text-xs vtable-fixed vscroll-body-table" id="vscrollBodyTable">
+                        <colgroup>
+                            <col style="width:4%"><col style="width:10%"><col style="width:17%"><col style="width:17%">
+                            <col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:8%">
+                            <col style="width:11%"><col style="width:8%">
+                        </colgroup>
+                        <tbody id="dataTableBody" class="divide-y" style="border-color:var(--border)"></tbody>
+                    </table>
+                </div>
+                <div class="px-3 py-1.5 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted" style="border-color:var(--border)">
+                    <span id="tableFooter">Menampilkan 0 data</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <label class="text-[10.5px]">Baris/halaman
+                            <select id="pageSizeSelect" onchange="onPageSizeChange()" class="border rounded px-1 py-0.5 text-[11px] input-field outline-none ml-0.5">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="99999">Semua</option>
+                            </select>
+                        </label>
+                        <button onclick="goPage(-1)" id="btnPagePrev" class="px-2 py-0.5 border rounded text-[11px] input-field disabled:opacity-40" style="cursor:pointer">‹ Prev</button>
+                        <span id="pageLabel" class="text-[11px]">1 / 1</span>
+                        <button onclick="goPage(1)" id="btnPageNext" class="px-2 py-0.5 border rounded text-[11px] input-field disabled:opacity-40" style="cursor:pointer">Next ›</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast hidden">
+        <div class="bg-slate-800 dark:bg-slate-700 text-white text-xs px-3.5 py-2 rounded-md shadow-lg flex items-center gap-2">
+            <i class="fas fa-check-circle text-emerald-400 text-[10px]"></i>
+            <span id="toastMsg">Data tersimpan!</span>
+        </div>
+    </div>
+
+    <button id="installBtn" class="install-btn hidden bg-blue-600 hover:bg-blue-700 text-white text-xs px-3.5 py-2 rounded-md shadow-lg flex items-center gap-1.5 transition" onclick="installPWA()">
+        <i class="fas fa-download text-[10px]"></i> Install App
+    </button>
+
+    <script>
+        const db = new Dexie('DTHDatabase');
+        db.version(1).stores({
+            faktur: '++id, no_faktur, salesman, tanggal_dropping, ket, tagihan',
+            metadata: 'key'
+        });
+        // v2: tambah field turunan `bulan` (MM/YYYY) + index, supaya applyFilters()
+        // bisa query langsung ke IndexedDB lewat index B-tree, bukan scan array
+        // allData di memori. Index kombinasi bulan+salesman & bulan+ket menutupi
+        // kombinasi filter yang paling sering dipakai.
+        db.version(2).stores({
+            faktur: '++id, no_faktur, salesman, tanggal_dropping, ket, tagihan, bulan, [bulan+salesman], [bulan+ket]',
+            metadata: 'key'
+        }).upgrade(tx => {
+            return tx.table('faktur').toCollection().modify(r => {
+                if (!r.bulan) {
+                    const parts = String(r.tanggal_dropping || '').split('/');
+                    r.bulan = parts.length === 3 ? (parts[1] + '/' + parts[2]) : '';
+                }
+            });
+        });
+
+        let allData = [];
+        window.__DTH_DATA_READY = false;
+        let filteredData = [];
+        let sortColumn = 'tanggal_dropping';
+        let sortAsc = false;
+        let defaultMonthFilterApplied = false;
+        let deferredPrompt = null;
+        const ROW_HEIGHT = 32;   // harus sama dengan .vrow td { height } di CSS
+        const ROW_BUFFER = 12;   // baris ekstra di atas & bawah viewport sbg buffer scroll
+        let rafPending = false;
+        let currentPage = 1;
+        let pageSize = 10;   // default: tampil 10 baris saja per halaman
+
+        // Theme (tombol dihapus — dikontrol dari header parent Rekap Gabungan)
+        function initTheme() {
+            const saved = localStorage.getItem('dth-theme');
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('dth-theme', isDark ? 'dark' : 'light');
+        }
+        initTheme();
+
+        // Menu
+        function toggleMenu() {
+            document.getElementById('dropdownMenu').classList.toggle('show');
+            refreshBackupPermissionStatus();
+        }
+        function closeMenu() {
+            document.getElementById('dropdownMenu').classList.remove('show');
+        }
+
+        // Pindahkan badge "tersimpan" + Menu ke baris filter saat dashboard tampil;
+        // kembalikan ke slim header saat upload/loading (tanpa judul & tanpa tombol tema).
+        function placeDthActions(inFilter) {
+            try {
+                const status = document.getElementById('dbStatus');
+                const menu = document.getElementById('menuWrapper');
+                const filterSlot = document.getElementById('dthFilterActions');
+                const headerRow = document.querySelector('#dthSlimHeader .flex.items-center');
+                const slim = document.getElementById('dthSlimHeader');
+                if (!status || !menu || !headerRow) return;
+                if (inFilter && filterSlot) {
+                    filterSlot.appendChild(status);
+                    filterSlot.appendChild(menu);
+                    if (slim) slim.style.display = 'none';
+                } else {
+                    headerRow.appendChild(status);
+                    headerRow.appendChild(menu);
+                    if (slim) slim.style.display = '';
+                }
+            } catch (e) {}
+        }
+
+        document.addEventListener('click', function(e) {
+            const w = document.getElementById('menuWrapper');
+            if (w && !w.contains(e.target)) closeMenu();
+        });
+
+        // PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').classList.remove('hidden');
+        });
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                    document.getElementById('installBtn').classList.add('hidden');
+                });
+            }
+        }
+
+        // Helpers
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+        function formatDate(val) {
+            if (!val) return '';
+            if (typeof val === 'number' && val > 30000) {
+                const epoch = new Date(1899, 11, 30);
+                const date = new Date(epoch.getTime() + val * 86400000);
+                return date.toISOString().split('T')[0];
+            }
+            return val;
+        }
+        function setProgress(pct, text) {
+            document.getElementById('progressBar').style.width = pct + '%';
+            if (text) document.getElementById('loadingText').textContent = text;
+        }
+        function debounce(fn, delay) {
+            let timer = null;
+            return function(...args) {
+                clearTimeout(timer);
+                timer = setTimeout(() => fn.apply(this, args), delay);
+            };
+        }
+        const debouncedApplyFilters = debounce(applyFilters, 300);
+
+        // Jalankan fn saat browser idle (fallback setTimeout untuk Safari yang
+        // belum dukung requestIdleCallback), supaya pekerjaan non-krusial
+        // (ringkasan salesman, populate menu export) tidak menunda render
+        // pertama tabel data.
+        function scheduleIdle(fn, timeout) {
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(fn, { timeout: timeout || 300 });
+            } else {
+                setTimeout(fn, 1);
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+
+        // Gabung data upload baru dengan data lama (dedup by no_faktur).
+        // Incoming menimpa record lama jika no_faktur sama — re-upload file yang
+        // sama tidak membuat duplikat; upload bulan lain digabung.
+        function dthRecordKey(r) {
+            return String(r && r.no_faktur != null ? r.no_faktur : '').trim().toUpperCase();
+        }
+
+        function mergeDthData(existing, incoming) {
+            const map = new Map();
+            for (const r of (existing || [])) {
+                const k = dthRecordKey(r);
+                if (k) map.set(k, r);
+            }
+            let added = 0, updated = 0, skipped = 0;
+            for (const r of (incoming || [])) {
+                const k = dthRecordKey(r);
+                if (!k) { skipped++; continue; }
+                if (map.has(k)) updated++;
+                else added++;
+                map.set(k, r); // data baru menang jika no_faktur sama
+            }
+            return { data: Array.from(map.values()), added, updated, skipped };
+        }
+
+        // DB
+        async function saveToDB(data, options) {
+            options = options || {};
+            try {
+                await db.faktur.clear();
+                const CHUNK = 2000;
+                for (let i = 0; i < data.length; i += CHUNK) {
+                    // Lengkapi field `bulan` (dipakai index Dexie) di sini, satu tempat,
+                    // supaya berlaku untuk semua jalur input: worker Excel, fallback,
+                    // maupun import JSON — tanpa perlu ubah tiap parser satu-satu.
+                    const chunk = data.slice(i, i + CHUNK).map(r => {
+                        if (!r.bulan) {
+                            const parts = String(r.tanggal_dropping || '').split('/');
+                            r.bulan = parts.length === 3 ? (parts[1] + '/' + parts[2]) : '';
+                        }
+                        return r;
+                    });
+                    await db.faktur.bulkAdd(chunk);
+                    if (data.length > CHUNK) {
+                        setProgress(100, `Menyimpan ke database... ${Math.min(i + CHUNK, data.length)}/${data.length}`);
+                    }
+                }
+                await db.metadata.put({ key: 'lastUpdate', value: new Date().toISOString() });
+                updateDBStatus();
+                if (!options.silent) showToast(options.toastMsg || (`${data.length} data tersimpan di browser!`));
+                // Jaring pengaman: kalau auto save aktif, langsung backup ke folder
+                // setiap kali data berubah — tidak perlu menunggu siklus 30 menit.
+                if (localStorage.getItem('dth-autosave-enabled') === '1' && backupDirHandle) {
+                    writeBackupToFolder(true);
+                }
+            } catch (err) {
+                // Penyebab paling umum: mode Incognito/Private membatasi kuota
+                // penyimpanan browser jauh lebih kecil, sehingga penyimpanan ke
+                // IndexedDB gagal (QuotaExceededError) — tanpa try/catch ini,
+                // kegagalan tsb "ditelan diam-diam" dan data terlihat "tidak masuk".
+                console.error('saveToDB gagal:', err);
+                const isQuota = err && (err.name === 'QuotaExceededError' || /quota/i.test(String(err.message || '')));
+                const msg = isQuota
+                    ? `Gagal menyimpan data ke penyimpanan browser (kuota penuh). Ini sering terjadi di mode Incognito/Private karena kuota penyimpanannya sangat kecil. Coba: (1) gunakan mode browsing biasa (bukan Incognito), atau (2) upload data dalam jumlah lebih kecil, lalu gunakan "Save Backup JSON" untuk menyimpan cadangan secara manual.`
+                    : `Gagal menyimpan data ke penyimpanan browser: ${err && err.message ? err.message : err}`;
+                alert(msg);
+                showToast('Gagal menyimpan data — lihat pesan di atas');
+                throw err;
+            }
+        }
+        async function loadFromDB() {
+            const count = await db.faktur.count();
+            if (count === 0) return false;
+            allData = await db.faktur.toArray();
+            updateDBStatus();
+            return true;
+        }
+
+        async function updateDBStatus() {
+            const count = await db.faktur.count();
+            if (count > 0) {
+                document.getElementById('dbStatus').classList.remove('hidden');
+                document.getElementById('dbCount').textContent = count;
+            } else {
+                document.getElementById('dbStatus').classList.add('hidden');
+            }
+        }
+
+        // ==== Backup JSON (manual + auto-save ke folder lokal) ====
+        let backupDirHandle = null;
+        let autoSaveTimer = null;
+        const AUTO_SAVE_INTERVAL_MS = 30 * 60 * 1000; // 30 menit
+        const FS_ACCESS_SUPPORTED = 'showDirectoryPicker' in window;
+
+        function buildBackupPayload() {
+            return {
+                app: 'DTH Dashboard',
+                exported_at: new Date().toISOString(),
+                count: allData.length,
+                data: allData
+            };
+        }
+
+        async function saveBackupJSON() {
+            if (!allData || allData.length === 0) {
+                alert('Belum ada data untuk di-backup.');
+                return;
+            }
+            // Kalau folder backup sudah dipilih, simpan langsung ke folder itu.
+            if (backupDirHandle) {
+                const ok = await verifyFolderPermission(backupDirHandle, true);
+                if (ok) {
+                    try {
+                        const filename = `DTH_backup_${new Date().toISOString().slice(0,10)}_${Date.now()}.json`;
+                        const fileHandle = await backupDirHandle.getFileHandle(filename, { create: true });
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(JSON.stringify(buildBackupPayload(), null, 2));
+                        await writable.close();
+                        localStorage.setItem('dth-autosave-last', new Date().toISOString());
+                        updateBackupFolderStatus();
+                        showToast(`Backup JSON tersimpan ke folder "${backupDirHandle.name}"`);
+                        return;
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Gagal menulis ke folder backup, mengunduh manual sebagai gantinya');
+                        // lanjut ke fallback download di bawah
+                    }
+                } else {
+                    showToast('Izin folder backup tidak diberikan, mengunduh manual sebagai gantinya');
+                }
+            }
+            // Fallback: download biasa (folder belum dipilih, atau gagal menulis ke folder)
+            const json = JSON.stringify(buildBackupPayload(), null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `DTH_backup_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast('Backup JSON tersimpan (download)');
+        }
+
+        async function verifyFolderPermission(handle, readWrite) {
+            if (!handle) return false;
+            const opts = readWrite ? { mode: 'readwrite' } : {};
+            if ((await handle.queryPermission(opts)) === 'granted') return true;
+            if ((await handle.requestPermission(opts)) === 'granted') return true;
+            return false;
+        }
+
+        async function pickBackupFolder() {
+            if (!FS_ACCESS_SUPPORTED) {
+                alert('Browser ini tidak mendukung pemilihan folder langsung (fitur khusus Chrome/Edge). Gunakan "Save Backup JSON" untuk mengunduh manual.');
+                return;
+            }
+            try {
+                const handle = await window.showDirectoryPicker();
+                const ok = await verifyFolderPermission(handle, true);
+                if (!ok) { showToast('Izin folder ditolak'); return; }
+                backupDirHandle = handle;
+                await db.metadata.put({ key: 'backupDirHandle', value: handle });
+                updateBackupFolderStatus();
+                showToast(`Folder backup diatur: ${handle.name}`);
+            } catch (err) {
+                if (err.name !== 'AbortError') alert('Gagal memilih folder: ' + err.message);
+            }
+        }
+
+        async function writeBackupToFolder(silent) {
+            if (!backupDirHandle) return false;
+            const ok = await verifyFolderPermission(backupDirHandle, true);
+            if (!ok) {
+                if (!silent) showToast('Izin folder backup tidak diberikan');
+                return false;
+            }
+            try {
+                const fileHandle = await backupDirHandle.getFileHandle('DTH_backup_auto.json', { create: true });
+                const writable = await fileHandle.createWritable();
+                await writable.write(JSON.stringify(buildBackupPayload(), null, 2));
+                await writable.close();
+                const now = new Date();
+                localStorage.setItem('dth-autosave-last', now.toISOString());
+                updateBackupFolderStatus();
+                if (!silent) showToast('Backup otomatis tersimpan ke folder');
+                return true;
+            } catch (err) {
+                if (!silent) alert('Gagal menyimpan backup ke folder: ' + err.message);
+                return false;
+            }
+        }
+
+        async function restoreFromBackupFolder() {
+            if (!backupDirHandle) {
+                alert('Pilih folder backup terlebih dahulu.');
+                return;
+            }
+            const ok = await verifyFolderPermission(backupDirHandle, false);
+            if (!ok) { showToast('Izin folder tidak diberikan'); return; }
+            try {
+                const fileHandle = await backupDirHandle.getFileHandle('DTH_backup_auto.json');
+                const file = await fileHandle.getFile();
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const data = Array.isArray(parsed) ? parsed : (parsed.data && Array.isArray(parsed.data) ? parsed.data : null);
+                if (!data) { alert('Format backup tidak valid.'); return; }
+                if (!confirm(`Pulihkan ${data.length} data dari folder backup? Data saat ini akan digantikan.`)) return;
+                allData = data;
+                await saveToDB(allData);
+                showDashboard();
+                showToast(`${data.length} data dipulihkan dari folder backup`);
+            } catch (err) {
+                alert('Tidak ditemukan file backup di folder ini, atau gagal membaca: ' + err.message);
+            }
+        }
+
+        function toggleAutoSave() {
+            const enabled = document.getElementById('autoSaveToggle').checked;
+            if (enabled && !backupDirHandle) {
+                alert('Pilih folder backup dulu sebelum mengaktifkan Auto Save.');
+                document.getElementById('autoSaveToggle').checked = false;
+                return;
+            }
+            localStorage.setItem('dth-autosave-enabled', enabled ? '1' : '0');
+            setupAutoSaveTimer();
+            updateBackupFolderStatus();
+            if (enabled) writeBackupToFolder(true);
+        }
+
+        function setupAutoSaveTimer() {
+            if (autoSaveTimer) { clearInterval(autoSaveTimer); autoSaveTimer = null; }
+            const enabled = localStorage.getItem('dth-autosave-enabled') === '1';
+            if (enabled && backupDirHandle) {
+                autoSaveTimer = setInterval(() => writeBackupToFolder(true), AUTO_SAVE_INTERVAL_MS);
+            }
+        }
+
+        function updateBackupFolderStatus() {
+            const folderEl = document.getElementById('backupFolderStatus');
+            const statusEl = document.getElementById('autoSaveStatus');
+            const toggle = document.getElementById('autoSaveToggle');
+            if (folderEl) {
+                folderEl.textContent = backupDirHandle
+                    ? `Folder backup: ${backupDirHandle.name}`
+                    : 'Folder backup: belum dipilih';
+            }
+            const enabled = localStorage.getItem('dth-autosave-enabled') === '1';
+            if (toggle) toggle.checked = enabled && !!backupDirHandle;
+            if (statusEl) {
+                if (enabled && backupDirHandle) {
+                    const last = localStorage.getItem('dth-autosave-last');
+                    const lastText = last ? new Date(last).toLocaleTimeString('id-ID') : '-';
+                    if (lastPermissionGranted === false) {
+                        statusEl.innerHTML = `<span class="text-red-500">⚠ Izin folder "${backupDirHandle.name}" tidak aktif — klik "Pilih Folder Backup" lagi untuk mengaktifkan ulang.</span>`;
+                    } else {
+                        statusEl.textContent = `Aktif — backup otomatis tiap 30 menit ke "${backupDirHandle.name}". Terakhir: ${lastText}`;
+                    }
+                } else if (!backupDirHandle) {
+                    statusEl.textContent = 'Nonaktif — pilih folder backup untuk mengaktifkan';
+                } else {
+                    statusEl.textContent = 'Nonaktif';
+                }
+            }
+        }
+
+        // Cek izin folder TANPA memicu prompt (queryPermission tidak butuh user gesture),
+        // dipanggil tiap menu dibuka supaya status di UI selalu jujur/terkini.
+        let lastPermissionGranted = null;
+        async function refreshBackupPermissionStatus() {
+            if (!backupDirHandle) { lastPermissionGranted = null; return; }
+            try {
+                const perm = await backupDirHandle.queryPermission({ mode: 'readwrite' });
+                lastPermissionGranted = (perm === 'granted');
+            } catch (e) {
+                lastPermissionGranted = false;
+            }
+            updateBackupFolderStatus();
+        }
+
+        async function initBackupSettings() {
+            if (!FS_ACCESS_SUPPORTED) {
+                updateBackupFolderStatus();
+                return;
+            }
+            try {
+                const rec = await db.metadata.get('backupDirHandle');
+                if (rec && rec.value) {
+                    const hasPermission = await rec.value.queryPermission({ mode: 'readwrite' });
+                    if (hasPermission === 'granted') {
+                        backupDirHandle = rec.value;
+                    } else {
+                        backupDirHandle = rec.value; // masih tersimpan, tapi butuh izin ulang saat dipakai
+                    }
+                }
+            } catch (e) { /* handle tidak tersedia / browser tidak support persist */ }
+            setupAutoSaveTimer();
+            updateBackupFolderStatus();
+        }
+
+        // Delete
+        async function deleteAllData() {
+            if (!confirm('Hapus SEMUA data? Tindakan ini tidak bisa dibatalkan.')) return;
+            await db.faktur.clear();
+            allData = [];
+            filteredData = [];
+            updateDBStatus();
+            document.getElementById('dashboardArea').classList.add('hidden');
+            placeDthActions(false);
+            document.getElementById('btnExport').classList.add('hidden');
+            document.getElementById('btnExportCsv').classList.add('hidden');
+            document.getElementById('uploadArea').classList.remove('hidden');
+            document.getElementById('deleteSection').classList.add('hidden');
+            document.getElementById('deleteDivider').style.display = 'none';
+            document.getElementById('exportMonthList').classList.add('hidden');
+            document.getElementById('exportMonthDivider').style.display = 'none';
+            showToast('Semua data telah dihapus');
+        }
+
+        async function deleteByMonth(month) {
+            if (!confirm(`Hapus data bulan ${month}? Tindakan ini tidak bisa dibatalkan.`)) return;
+            const before = allData.length;
+            allData = allData.filter(r => {
+                const parts = (r.tanggal_dropping || '').split('/');
+                return !(parts.length === 3 && (parts[1] + '/' + parts[2]) === month);
+            });
+            const removed = before - allData.length;
+            try {
+                await saveToDB(allData);
+            } catch (err) {
+                return; // pesan error sudah ditampilkan di dalam saveToDB
+            }
+            if (allData.length === 0) {
+                document.getElementById('dashboardArea').classList.add('hidden');
+            placeDthActions(false);
+                document.getElementById('btnExport').classList.add('hidden');
+                document.getElementById('btnExportCsv').classList.add('hidden');
+                document.getElementById('uploadArea').classList.remove('hidden');
+                document.getElementById('deleteSection').classList.add('hidden');
+                document.getElementById('deleteDivider').style.display = 'none';
+            } else {
+                populateFilters();
+                populateExportMonths();
+                applyFilters();
+            }
+            showToast(`${removed} data bulan ${month} dihapus`);
+        }
+
+        // ==== Web Worker: parsing Excel di background thread ====
+        // Semua kerja berat (XLSX.read + loop parsing baris) dipindah ke worker
+        // supaya UI thread tidak pernah freeze, walau file Excel-nya besar.
+        const XLSX_WORKER_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        const parseWorkerCode = `
+            importScripts('${XLSX_WORKER_SRC}');
+
+            function formatDate(val) {
+                if (!val) return '';
+                if (typeof val === 'number' && val > 30000) {
+                    const epoch = new Date(1899, 11, 30);
+                    const date = new Date(epoch.getTime() + val * 86400000);
+                    return date.toISOString().split('T')[0];
+                }
+                return val;
+            }
+
+            self.onmessage = function(e) {
+                try {
+                    const buffer = e.data.buffer;
+                    const data = new Uint8Array(buffer);
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+                    const sheetNames = workbook.SheetNames;
+                    const allData = [];
+
+                    sheetNames.forEach((sheetName, idx) => {
+                        self.postMessage({
+                            type: 'progress',
+                            pct: 40 + Math.floor((idx / sheetNames.length) * 55),
+                            text: 'Parsing sheet ' + (idx + 1) + '/' + sheetNames.length + ': ' + sheetName
+                        });
+                        const worksheet = workbook.Sheets[sheetName];
+                        // raw:true -> ambil nilai mentah sel (angka/number tetap number,
+                        // bukan string terformat), lebih cepat 2-3x karena XLSX tidak perlu
+                        // menjalankan formatter angka/tanggal untuk tiap sel.
+                        const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "", raw: true });
+                        for (let i = 0; i < jsonData.length; i++) {
+                            const row = jsonData[i];
+                            if (!row[0]) continue;
+                            if (String(row[0]).includes('SALESMAN/DROPING')) {
+                                try {
+                                    let salesman = String(row[3] || "").replace(/:/g, "").trim();
+                                    if (!salesman || salesman === "nan") continue;
+                                    let tanggalDropping = "";
+                                    for (let t = i + 1; t < Math.min(i + 5, jsonData.length); t++) {
+                                        if (String(jsonData[t][0]).includes('TANGGAL')) {
+                                            tanggalDropping = String(jsonData[t][3] || "").replace(/:/g, "").trim();
+                                            break;
+                                        }
+                                    }
+                                    let headerRow = -1;
+                                    for (let h = i + 2; h < Math.min(i + 10, jsonData.length); h++) {
+                                        if (String(jsonData[h][1]).includes('NO FAKTUR')) {
+                                            headerRow = h;
+                                            break;
+                                        }
+                                    }
+                                    if (headerRow === -1) continue;
+                                    for (let r = headerRow + 1; r < jsonData.length; r++) {
+                                        const dataRow = jsonData[r];
+                                        const cell0 = String(dataRow[0] || "");
+                                        const cell2 = String(dataRow[2] || "");
+                                        if (cell0.includes('TOTAL') || cell2.includes('TOTAL')) break;
+                                        if (cell0.trim() === '' || cell0 === 'nan') continue;
+                                        const noFaktur = String(dataRow[1] || "");
+                                        if (noFaktur === 'NO FAKTUR' || noFaktur === 'nan' || noFaktur === '' || noFaktur.includes('SALESMAN')) continue;
+                                        const namaOutlet = String(dataRow[2] || "");
+                                        const alamat = String(dataRow[3] || "");
+                                        const salesmanRow = String(dataRow[4] || "");
+                                        const tglNota = formatDate(dataRow[5]);
+                                        const tglTempo = formatDate(dataRow[6]);
+                                        let tagihan = 0;
+                                        try {
+                                            const tv = dataRow[7];
+                                            if (tv !== "" && tv !== undefined && tv !== null) {
+                                                tagihan = parseInt(parseFloat(String(tv).replace(/,/g, "")));
+                                                if (isNaN(tagihan)) tagihan = 0;
+                                            }
+                                        } catch (e) { tagihan = 0; }
+                                        const ket = String(dataRow[10] || "");
+                                        if (noFaktur && tagihan > 0) {
+                                            allData.push({
+                                                sheet: sheetName,
+                                                salesman: salesman,
+                                                tanggal_dropping: tanggalDropping,
+                                                no: String(dataRow[0] || "").replace(/\\.0$/, ''),
+                                                no_faktur: noFaktur,
+                                                nama_outlet: namaOutlet,
+                                                alamat: alamat,
+                                                salesman_row: salesmanRow !== 'nan' ? salesmanRow : salesman,
+                                                tgl_nota: tglNota,
+                                                tgl_tempo: tglTempo,
+                                                tagihan: tagihan,
+                                                ket: ket
+                                            });
+                                        }
+                                    }
+                                } catch (e) {}
+                            }
+                        }
+                    });
+
+                    self.postMessage({ type: 'done', data: allData });
+                } catch (err) {
+                    self.postMessage({ type: 'error', message: err.message });
+                }
+            };
+        `;
+
+        let activeParseWorker = null;
+
+        function runParseWorker(arrayBuffer) {
+            if (activeParseWorker) {
+                activeParseWorker.terminate();
+                activeParseWorker = null;
+            }
+            const blob = new Blob([parseWorkerCode], { type: 'application/javascript' });
+            const workerUrl = URL.createObjectURL(blob);
+            const worker = new Worker(workerUrl);
+            activeParseWorker = worker;
+
+            const cleanup = () => {
+                worker.terminate();
+                if (activeParseWorker === worker) activeParseWorker = null;
+                URL.revokeObjectURL(workerUrl);
+            };
+
+            worker.onmessage = function(ev) {
+                const msg = ev.data;
+                if (msg.type === 'progress') {
+                    setProgress(msg.pct, msg.text);
+                } else if (msg.type === 'done') {
+                    const prevCount = (allData && allData.length) || 0;
+                    const merged = mergeDthData(allData || [], msg.data || []);
+                    allData = merged.data;
+                    setProgress(100, 'Menyimpan ke database...');
+                    saveToDB(allData, {
+                        silent: false,
+                        toastMsg: prevCount > 0
+                            ? `Gabung Excel: +${merged.added} baru, ${merged.updated} diperbarui (total ${allData.length})`
+                            : `${allData.length} data tersimpan di browser!`
+                    }).then(() => setTimeout(showDashboard, 200)).catch(() => resetToUpload());
+                    cleanup();
+                } else if (msg.type === 'error') {
+                    alert('Error saat parsing: ' + msg.message);
+                    resetToUpload();
+                    cleanup();
+                }
+            };
+            worker.onerror = function(err) {
+                alert('Worker error: ' + (err.message || 'Gagal memproses file'));
+                resetToUpload();
+                cleanup();
+            };
+
+            setProgress(40, 'Workbook terbaca, parsing sheets (background)...');
+            worker.postMessage({ buffer: arrayBuffer }, [arrayBuffer]);
+        }
+
+        // File handlers
+        function handleFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('uploadArea').classList.add('hidden');
+            document.getElementById('loadingArea').classList.remove('hidden');
+            setProgress(5, 'Membaca file: ' + file.name);
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                setProgress(20, 'Mengirim ke background worker...');
+                try {
+                    if (typeof Worker !== 'undefined') {
+                        // Jalur utama: parsing di Web Worker, UI tidak freeze.
+                        runParseWorker(e.target.result);
+                    } else {
+                        // Fallback untuk browser yang tidak mendukung Worker (sangat jarang).
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+                        setProgress(40, 'Workbook terbaca, parsing sheets...');
+                        setTimeout(() => parseWorkbook(workbook), 50);
+                    }
+                } catch(err) {
+                    alert('Error: ' + err.message);
+                    resetToUpload();
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function handleJson(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('uploadArea').classList.add('hidden');
+            document.getElementById('loadingArea').classList.remove('hidden');
+            setProgress(30, 'Membaca JSON...');
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) allData = data;
+                    else if (data.data && Array.isArray(data.data)) allData = data.data;
+                    else { alert('Format JSON tidak valid!'); resetToUpload(); return; }
+                    await saveToDB(allData);
+                    setProgress(100, 'Selesai!');
+                    setTimeout(showDashboard, 200);
+                } catch(err) {
+                    alert('Error: ' + err.message);
+                    resetToUpload();
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseWorkbook(workbook) {
+            const existingBefore = (allData && allData.length) ? allData.slice() : [];
+            const incomingRows = [];
+            const sheetNames = workbook.SheetNames;
+            let processed = 0;
+            function processNext() {
+                if (processed >= sheetNames.length) {
+                    const prevCount = existingBefore.length;
+                    const merged = mergeDthData(existingBefore, incomingRows);
+                    allData = merged.data;
+                    setProgress(100, 'Menyimpan ke database...');
+                    saveToDB(allData, {
+                        silent: false,
+                        toastMsg: prevCount > 0
+                            ? `Gabung Excel: +${merged.added} baru, ${merged.updated} diperbarui (total ${allData.length})`
+                            : `${allData.length} data tersimpan di browser!`
+                    }).then(() => setTimeout(showDashboard, 200)).catch(() => resetToUpload());
+                    return;
+                }
+                const sheetName = sheetNames[processed];
+                setProgress(40 + Math.floor((processed / sheetNames.length) * 55),
+                    `Parsing sheet ${processed+1}/${sheetNames.length}: ${sheetName}`);
+                const worksheet = workbook.Sheets[sheetName];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "", raw: true });
+                for (let i = 0; i < jsonData.length; i++) {
+                    const row = jsonData[i];
+                    if (!row[0]) continue;
+                    if (String(row[0]).includes('SALESMAN/DROPING')) {
+                        try {
+                            let salesman = String(row[3] || "").replace(/:/g, "").trim();
+                            if (!salesman || salesman === "nan") continue;
+                            let tanggalDropping = "";
+                            for (let t = i+1; t < Math.min(i+5, jsonData.length); t++) {
+                                if (String(jsonData[t][0]).includes('TANGGAL')) {
+                                    tanggalDropping = String(jsonData[t][3] || "").replace(/:/g, "").trim();
+                                    break;
+                                }
+                            }
+                            let headerRow = -1;
+                            for (let h = i+2; h < Math.min(i+10, jsonData.length); h++) {
+                                if (String(jsonData[h][1]).includes('NO FAKTUR')) {
+                                    headerRow = h;
+                                    break;
+                                }
+                            }
+                            if (headerRow === -1) continue;
+                            for (let r = headerRow + 1; r < jsonData.length; r++) {
+                                const dataRow = jsonData[r];
+                                const cell0 = String(dataRow[0] || "");
+                                const cell2 = String(dataRow[2] || "");
+                                if (cell0.includes('TOTAL') || cell2.includes('TOTAL')) break;
+                                if (cell0.trim() === '' || cell0 === 'nan') continue;
+                                const noFaktur = String(dataRow[1] || "");
+                                if (noFaktur === 'NO FAKTUR' || noFaktur === 'nan' || noFaktur === '' || noFaktur.includes('SALESMAN')) continue;
+                                const namaOutlet = String(dataRow[2] || "");
+                                const alamat = String(dataRow[3] || "");
+                                const salesmanRow = String(dataRow[4] || "");
+                                const tglNota = formatDate(dataRow[5]);
+                                const tglTempo = formatDate(dataRow[6]);
+                                let tagihan = 0;
+                                try {
+                                    const tv = dataRow[7];
+                                    if (tv !== "" && tv !== undefined && tv !== null) {
+                                        tagihan = parseInt(parseFloat(String(tv).replace(/,/g, "")));
+                                        if (isNaN(tagihan)) tagihan = 0;
+                                    }
+                                } catch(e) { tagihan = 0; }
+                                const ket = String(dataRow[10] || "");
+                                if (noFaktur && tagihan > 0) {
+                                    incomingRows.push({
+                                        sheet: sheetName,
+                                        salesman: salesman,
+                                        tanggal_dropping: tanggalDropping,
+                                        no: String(dataRow[0] || "").replace(/\.0$/, ''),
+                                        no_faktur: noFaktur,
+                                        nama_outlet: namaOutlet,
+                                        alamat: alamat,
+                                        salesman_row: salesmanRow !== 'nan' ? salesmanRow : salesman,
+                                        tgl_nota: tglNota,
+                                        tgl_tempo: tglTempo,
+                                        tagihan: tagihan,
+                                        ket: ket
+                                    });
+                                }
+                            }
+                        } catch(e) {}
+                    }
+                }
+                processed++;
+                setTimeout(processNext, 10);
+            }
+            processNext();
+        }
+
+        function resetToUpload() {
+            document.getElementById('loadingArea').classList.add('hidden');
+            document.getElementById('uploadArea').classList.remove('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loadingArea').classList.add('hidden');
+            document.getElementById('dashboardArea').classList.remove('hidden');
+            placeDthActions(true);
+            document.getElementById('btnExport').classList.remove('hidden');
+            document.getElementById('btnExportCsv').classList.remove('hidden');
+            const isFirstShow = !defaultMonthFilterApplied;
+            setupVirtualScroll();
+            populateFilters();
+            applyFilters();
+            // Daftar export/hapus per-bulan di menu belum terlihat sampai menu
+            // dibuka, jadi ini ditunda ke waktu idle agar tidak menunda tabel utama.
+            scheduleIdle(() => populateExportMonths(isFirstShow));
+        }
+
+        function getBulanList() {
+            const set = new Set();
+            allData.forEach(r => {
+                if (r.tanggal_dropping) {
+                    const parts = r.tanggal_dropping.split('/');
+                    if (parts.length === 3) set.add(parts[1] + '/' + parts[2]);
+                }
+            });
+            // Urutkan kronologis (tahun lalu bulan), bukan alfabetis, supaya
+            // mis. 12/2023 tidak dianggap "lebih besar" dari 01/2024.
+            return Array.from(set).sort((a, b) => bulanSortKey(a) - bulanSortKey(b));
+        }
+
+        // "MM/YYYY" -> angka yang bisa dibandingkan urut waktu, mis. 01/2024 -> 202401
+        function bulanSortKey(mmYyyy) {
+            const [mm, yyyy] = mmYyyy.split('/');
+            return (parseInt(yyyy, 10) || 0) * 100 + (parseInt(mm, 10) || 0);
+        }
+
+        function populateFilters() {
+            const bulanSet = new Set();
+            const tanggalSet = new Set();
+            const salesmanSet = new Set();
+            allData.forEach(r => {
+                if (r.tanggal_dropping) {
+                    tanggalSet.add(r.tanggal_dropping);
+                    const parts = r.tanggal_dropping.split('/');
+                    if (parts.length === 3) bulanSet.add(parts[1] + '/' + parts[2]);
+                }
+                if (r.salesman) salesmanSet.add(r.salesman);
+            });
+            const bulanSelect = document.getElementById('filterBulan');
+            const tanggalSelect = document.getElementById('filterTanggal');
+            const salesmanSelect = document.getElementById('filterSalesman');
+            const curB = bulanSelect.value, curT = tanggalSelect.value, curS = salesmanSelect.value;
+            const bulanSorted = Array.from(bulanSet).sort((a, b) => bulanSortKey(a) - bulanSortKey(b));
+            bulanSelect.innerHTML = '<option value="">Semua Bulan</option>';
+            bulanSorted.forEach(b => { bulanSelect.innerHTML += `<option value="${b}">${b}</option>`; });
+            tanggalSelect.innerHTML = '<option value="">Semua Tanggal</option>';
+            Array.from(tanggalSet).sort((a,b) => {
+                const da = a.split('/').reverse().join('');
+                const db = b.split('/').reverse().join('');
+                return da.localeCompare(db);
+            }).forEach(t => { tanggalSelect.innerHTML += `<option value="${t}">${t}</option>`; });
+            salesmanSelect.innerHTML = '<option value="">Semua Salesman</option>';
+            Array.from(salesmanSet).sort().forEach(s => { salesmanSelect.innerHTML += `<option value="${s}">${s}</option>`; });
+            if (curB && bulanSorted.includes(curB)) bulanSelect.value = curB;
+            if (curT && Array.from(tanggalSet).includes(curT)) tanggalSelect.value = curT;
+            if (curS && Array.from(salesmanSet).includes(curS)) salesmanSelect.value = curS;
+
+            // Begitu app pertama dibuka (sekali per sesi), langsung fokus ke
+            // bulan terbaru supaya tidak perlu memuat/menyaring seluruh data lama.
+            if (!defaultMonthFilterApplied && bulanSorted.length > 0) {
+                defaultMonthFilterApplied = true;
+                bulanSelect.value = bulanSorted[bulanSorted.length - 1];
+            }
+        }
+
+        function populateExportMonths(defaultToLatest) {
+            const months = getBulanList();
+            const selS = document.getElementById('exportSalesmanMonth');
+            const selD = document.getElementById('exportDetailMonth');
+            selS.innerHTML = '<option value="">Semua Bulan</option>';
+            selD.innerHTML = '<option value="">Semua Bulan</option>';
+            months.forEach(m => {
+                selS.innerHTML += `<option value="${m}">${m}</option>`;
+                selD.innerHTML += `<option value="${m}">${m}</option>`;
+            });
+            if (defaultToLatest && months.length > 0) {
+                const latest = months[months.length - 1];
+                selS.value = latest;
+                selD.value = latest;
+            }
+
+            // Export per bulan di Menu
+            const list = document.getElementById('exportMonthList');
+            const div = document.getElementById('exportMonthDivider');
+            if (months.length > 0) {
+                div.style.display = 'block';
+                list.classList.remove('hidden');
+                list.innerHTML = months.map(m =>
+                    `<button onclick="exportByMonth('${m}'); closeMenu();"
+                             class="w-full text-left px-3.5 py-2 text-xs text-main hover-row flex items-center gap-2">
+                        <i class="fas fa-calendar w-3.5 text-muted"></i> Export ${m}
+                     </button>`
+                ).join('');
+            }
+
+            // Hapus Data section
+            const delSec = document.getElementById('deleteSection');
+            const delDiv = document.getElementById('deleteDivider');
+            const delList = document.getElementById('deleteMonthList');
+            if (allData.length > 0) {
+                delSec.classList.remove('hidden');
+                delDiv.style.display = 'block';
+                delList.innerHTML = months.map(m =>
+                    `<button onclick="deleteByMonth('${m}'); closeMenu();"
+                             class="w-full text-left px-3.5 py-2 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2">
+                        <i class="fas fa-trash w-3.5"></i> Hapus ${m}
+                     </button>`
+                ).join('');
+            } else {
+                delSec.classList.add('hidden');
+                delDiv.style.display = 'none';
+            }
+        }
+
+        // Token dipakai supaya kalau user ganti filter lagi sebelum query lama
+        // selesai, hasil query yang basi tidak menimpa hasil yang baru (race guard).
+        let applyFiltersToken = 0;
+
+        // ==== applyFilters: query langsung ke Dexie/IndexedDB, bukan scan allData ====
+        // Sebelumnya seluruh data (allData) harus resident penuh di memori JS lalu
+        // di-.filter() tiap kali filter berubah. Sekarang query jalan lewat index
+        // Dexie (bulan / [bulan+salesman] / [bulan+ket] / salesman / ket / tanggal)
+        // memakai cursor .each() yang mengalir dari IndexedDB per-baris, diproses per
+        // batch 100, sehingga tidak perlu menahan seluruh dataset di memori sekaligus
+        // — hanya baris yang lolos filter yang akhirnya masuk ke filteredData.
+        async function applyFilters() {
+            const myToken = ++applyFiltersToken;
+            const bulan = document.getElementById('filterBulan').value;
+            const tanggal = document.getElementById('filterTanggal').value;
+            const salesman = document.getElementById('filterSalesman').value;
+            const ket = document.getElementById('filterKet').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+
+            // Pilih index paling selektif dari kombinasi filter yang aktif.
+            let collection;
+            if (bulan && salesman) {
+                collection = db.faktur.where('[bulan+salesman]').equals([bulan, salesman]);
+            } else if (bulan && ket) {
+                collection = db.faktur.where('[bulan+ket]').equals([bulan, ket]);
+            } else if (tanggal) {
+                collection = db.faktur.where('tanggal_dropping').equals(tanggal);
+            } else if (bulan) {
+                collection = db.faktur.where('bulan').equals(bulan);
+            } else if (salesman) {
+                collection = db.faktur.where('salesman').equals(salesman);
+            } else if (ket) {
+                collection = db.faktur.where('ket').equals(ket);
+            } else {
+                collection = db.faktur.toCollection();
+            }
+
+            function matchesRemaining(r) {
+                // Filter yang belum tercakup index di atas dicek ulang di sini
+                // (aman walau redundan, & menutup kombinasi filter ganda).
+                if (bulan && r.bulan !== bulan) return false;
+                if (tanggal && r.tanggal_dropping !== tanggal) return false;
+                if (salesman && r.salesman !== salesman) return false;
+                if (ket && r.ket !== ket) return false;
+                if (search) {
+                    const text = `${r.nama_outlet} ${r.no_faktur} ${r.alamat} ${r.salesman}`.toLowerCase();
+                    if (!text.includes(search)) return false;
+                }
+                return true;
+            }
+
+            const result = [];
+            const summary = {};
+            let grandTotal = 0, totalMinyak = 0, totalRupa2 = 0;
+
+            function accumulate(r) {
+                result.push(r);
+                grandTotal += r.tagihan;
+                if (r.ket === 'MINYAK') totalMinyak += r.tagihan; else totalRupa2 += r.tagihan;
+                const s = r.salesman;
+                if (!summary[s]) summary[s] = { count: 0, total: 0, minyak: 0, rupa2: 0 };
+                summary[s].count++;
+                summary[s].total += r.tagihan;
+                if (r.ket === 'MINYAK') summary[s].minyak += r.tagihan; else summary[s].rupa2 += r.tagihan;
+            }
+
+            // Diproses per batch 100 baris (bukan diambil sekaligus lewat toArray()),
+            // supaya jumlah data resident di memori pada satu waktu tetap kecil.
+            const BATCH = 100;
+            let batch = [];
+            await collection.each(r => {
+                batch.push(r);
+                if (batch.length >= BATCH) {
+                    for (const row of batch) if (matchesRemaining(row)) accumulate(row);
+                    batch = [];
+                }
+            });
+            for (const row of batch) if (matchesRemaining(row)) accumulate(row);
+
+            // Query filter sudah berganti lagi sebelum yang ini kelar -> buang hasil ini.
+            if (myToken !== applyFiltersToken) return;
+
+            result.sort((a, b) => {
+                let va = a[sortColumn], vb = b[sortColumn];
+                if (sortColumn === 'tagihan') { va = parseInt(va)||0; vb = parseInt(vb)||0; }
+                else { va = String(va||"").toLowerCase(); vb = String(vb||"").toLowerCase(); }
+                if (va < vb) return sortAsc ? -1 : 1;
+                if (va > vb) return sortAsc ? 1 : -1;
+                return 0;
+            });
+
+            filteredData = result;
+
+            // Render tabel (bagian paling kritikal secara visual) duluan...
+            renderTable();
+
+            // ...baru kartu ringkasan & tabel ringkasan salesman ditunda ke idle time,
+            // supaya baris data pertama tidak menunggu kalkulasi ini selesai.
+            scheduleIdle(() => {
+                if (myToken !== applyFiltersToken) return;
+                updateSummary(result.length, grandTotal, totalMinyak, totalRupa2);
+                renderSalesmanSummary(summary);
+            });
+        }
+
+        function updateSummary(totalFaktur, grandTotal, totalMinyak, totalRupa2) {
+            document.getElementById('totalFaktur').textContent = totalFaktur.toLocaleString('id-ID');
+            document.getElementById('grandTotal').textContent = formatRupiah(grandTotal);
+            document.getElementById('totalMinyak').textContent = formatRupiah(totalMinyak);
+            document.getElementById('totalRupa2').textContent = formatRupiah(totalRupa2);
+            document.getElementById('recordCount').textContent = totalFaktur + ' records';
+        }
+
+        function renderSalesmanSummary(summary) {
+            const tbody = document.getElementById('salesmanSummaryBody');
+            tbody.innerHTML = '';
+            Object.entries(summary).sort((a,b) => b[1].total - a[1].total).forEach(([s, v]) => {
+                tbody.innerHTML += `<tr class="hover-row">
+                    <td class="px-3 py-1.5 font-medium text-main">${s}</td>
+                    <td class="px-3 py-1.5 text-right number-cell text-sec">${v.count}</td>
+                    <td class="px-3 py-1.5 text-right number-cell text-amber-600 dark:text-amber-300">${formatRupiah(v.minyak)}</td>
+                    <td class="px-3 py-1.5 text-right number-cell text-violet-600 dark:text-violet-300">${formatRupiah(v.rupa2)}</td>
+                    <td class="px-3 py-1.5 text-right number-cell font-semibold text-main">${formatRupiah(v.total)}</td>
+                </tr>`;
+            });
+        }
+
+        function buildRowHtml(r) {
+            const badgeClass = r.ket === 'MINYAK' ? 'badge-minyak' : 'badge-rupa2';
+            return `<tr class="hover-row vrow">
+                <td class="px-2.5 text-muted">${r.no}</td>
+                <td class="px-2.5 font-mono text-[11px] text-sec">${r.no_faktur}</td>
+                <td class="px-2.5 font-medium text-main">${r.nama_outlet}</td>
+                <td class="px-2.5 text-sec text-[11px] max-w-[160px] truncate" title="${r.alamat}">${r.alamat}</td>
+                <td class="px-2.5"><span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium badge-sm">${r.salesman}</span></td>
+                <td class="px-2.5 text-sec text-[11px]">${r.tanggal_dropping}</td>
+                <td class="px-2.5 text-sec text-[11px]">${r.tgl_nota || '-'}</td>
+                <td class="px-2.5 text-sec text-[11px]">${r.tgl_tempo || '-'}</td>
+                <td class="px-2.5 text-right font-medium text-main number-cell">${formatRupiah(r.tagihan)}</td>
+                <td class="px-2.5 text-center"><span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium ${badgeClass}">${r.ket || '-'}</span></td>
+            </tr>`;
+        }
+
+        // Hanya baris pada HALAMAN AKTIF (mis. 10 baris) yang benar-benar
+        // dibangun & dirender ke DOM — bukan seluruh dataset sekaligus.
+        // Ini jauh lebih ringan dibanding menampilkan semua data langsung,
+        // dan lebih mudah dikontrol lewat tombol Prev/Next + pilihan jumlah baris.
+        function renderVisibleRows() {
+            const tbody = document.getElementById('dataTableBody');
+            const bodyTable = document.getElementById('vscrollBodyTable');
+            const sizer = document.getElementById('vscrollSizer');
+            const footer = document.getElementById('tableFooter');
+            const total = filteredData.length;
+
+            if (!tbody) return;
+            if (sizer) sizer.style.height = '0px';
+            if (bodyTable) bodyTable.style.transform = 'translateY(0px)';
+
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            if (total === 0) {
+                tbody.innerHTML = '';
+                if (footer) footer.textContent = 'Tidak ada data';
+                updatePagerUI(0, 0, total, totalPages);
+                return;
+            }
+
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(total, startIndex + pageSize);
+            const displayData = filteredData.slice(startIndex, endIndex);
+            tbody.innerHTML = displayData.map(buildRowHtml).join('');
+
+            if (footer) {
+                footer.textContent =
+                    `Menampilkan baris ${startIndex + 1}-${endIndex} dari ${total} data`;
+            }
+            updatePagerUI(startIndex + 1, endIndex, total, totalPages);
+        }
+
+        function updatePagerUI(shownStart, shownEnd, total, totalPages) {
+            const label = document.getElementById('pageLabel');
+            const prevBtn = document.getElementById('btnPagePrev');
+            const nextBtn = document.getElementById('btnPageNext');
+            if (label) label.textContent = currentPage + ' / ' + totalPages;
+            if (prevBtn) prevBtn.disabled = currentPage <= 1;
+            if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+        }
+
+        function goPage(delta) {
+            const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+            currentPage = Math.min(totalPages, Math.max(1, currentPage + delta));
+            renderVisibleRows();
+            const container = document.getElementById('tableScrollContainer');
+            if (container) container.scrollTop = 0;
+        }
+
+        function onPageSizeChange() {
+            const sel = document.getElementById('pageSizeSelect');
+            pageSize = parseInt(sel.value, 10) || 10;
+            currentPage = 1;
+            renderVisibleRows();
+        }
+
+        // Dipanggil saat filter/sort berubah: kembali ke halaman 1 lalu render ulang.
+        function renderTable() {
+            currentPage = 1;
+            const container = document.getElementById('tableScrollContainer');
+            if (container) container.scrollTop = 0;
+            renderVisibleRows();
+        }
+
+        function setupVirtualScroll() {
+            // Tabel sekarang memakai pagination biasa (bukan infinite virtual-scroll),
+            // jadi listener scroll tidak lagi diperlukan. Fungsi ini sengaja
+            // dibiarkan kosong supaya pemanggilan lama (setupVirtualScroll())
+            // di tempat lain tidak error.
+        }
+
+        function sortBy(column) {
+            if (sortColumn === column) sortAsc = !sortAsc;
+            else { sortColumn = column; sortAsc = true; }
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById('filterBulan').value = '';
+            document.getElementById('filterTanggal').value = '';
+            document.getElementById('filterSalesman').value = '';
+            document.getElementById('filterKet').value = '';
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+        }
+
+        function getDataByMonth(month) {
+            if (!month) return filteredData;
+            return filteredData.filter(r => {
+                const parts = r.tanggal_dropping.split('/');
+                return parts.length === 3 && (parts[1] + '/' + parts[2]) === month;
+            });
+        }
+
+        function exportToExcel() { doExportExcel(filteredData, 'Semua'); }
+        function exportToCSV() { doExportCSV(filteredData, 'Semua'); }
+        function exportByMonth(month) {
+            const data = getDataByMonth(month);
+            doExportExcel(data, month.replace('/', '-'));
+        }
+        function exportSalesmanExcel() {
+            const month = document.getElementById('exportSalesmanMonth').value;
+            const data = month ? allData.filter(r => {
+                const parts = r.tanggal_dropping.split('/');
+                return parts.length === 3 && (parts[1] + '/' + parts[2]) === month;
+            }) : filteredData;
+            const summary = {};
+            data.forEach(r => {
+                const s = r.salesman;
+                if (!summary[s]) summary[s] = { count: 0, total: 0, minyak: 0, rupa2: 0 };
+                summary[s].count++;
+                summary[s].total += r.tagihan;
+                if (r.ket === 'MINYAK') summary[s].minyak += r.tagihan;
+                else summary[s].rupa2 += r.tagihan;
+            });
+            const rows = Object.entries(summary).sort((a,b) => b[1].total - a[1].total).map(([s, v]) => ({
+                'Salesman': s, 'Jumlah': v.count, 'Minyak': v.minyak, 'Rupa2': v.rupa2, 'Total Tagihan': v.total
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Ringkasan Salesman");
+            const suffix = month ? month.replace('/', '-') : 'Semua';
+            XLSX.writeFile(wb, `DTH_Salesman_${suffix}_${new Date().toISOString().slice(0,10)}.xlsx`);
+        }
+        function exportDetailExcel() {
+            const month = document.getElementById('exportDetailMonth').value;
+            const data = getDataByMonth(month);
+            doExportExcel(data, month ? month.replace('/', '-') : 'Semua');
+        }
+
+        function doExportExcel(data, label) {
+            const exportData = data.map(r => ({
+                'No': r.no, 'No Faktur': r.no_faktur, 'Nama Outlet': r.nama_outlet,
+                'Alamat': r.alamat, 'Salesman': r.salesman,
+                'Tanggal Dropping': r.tanggal_dropping, 'Tgl Nota': r.tgl_nota,
+                'Tgl Tempo': r.tgl_tempo, 'Tagihan': r.tagihan, 'Keterangan': r.ket
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Data DTH");
+            ws['!cols'] = [{wch:5},{wch:20},{wch:25},{wch:20},{wch:15},{wch:15},{wch:12},{wch:12},{wch:15},{wch:10}];
+            XLSX.writeFile(wb, `DTH_${label}_${new Date().toISOString().slice(0,10)}.xlsx`);
+        }
+        function doExportCSV(data, label) {
+            const exportData = data.map(r => ({
+                'No': r.no, 'No Faktur': r.no_faktur, 'Nama Outlet': r.nama_outlet,
+                'Alamat': r.alamat, 'Salesman': r.salesman,
+                'Tanggal Dropping': r.tanggal_dropping, 'Tgl Nota': r.tgl_nota,
+                'Tgl Tempo': r.tgl_tempo, 'Tagihan': r.tagihan, 'Keterangan': r.ket
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const csv = XLSX.utils.sheet_to_csv(ws);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `DTH_${label}_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        }
+
+        // Deteksi dini kalau kuota penyimpanan browser sangat kecil (ciri khas
+        // mode Incognito/Private di banyak browser) supaya user diberi tahu
+        // SEBELUM upload data besar dan mengalami kegagalan simpan yang
+        // terlihat seperti "data tidak masuk".
+        async function checkStorageQuotaWarning() {
+            try {
+                if (navigator.storage && navigator.storage.estimate) {
+                    const est = await navigator.storage.estimate();
+                    const quotaMB = (est.quota || 0) / (1024 * 1024);
+                    // Kuota normal biasanya ratusan MB - puluhan GB. Kalau di bawah
+                    // ~120MB, ini indikasi kuat mode Incognito/Private.
+                    if (quotaMB > 0 && quotaMB < 120) {
+                        showToast('⚠️ Kuota penyimpanan browser kecil (~' + Math.round(quotaMB) + 'MB) — kemungkinan mode Incognito/Private. Data mungkin gagal tersimpan atau hilang saat jendela ditutup.');
+                    }
+                }
+            } catch (e) { /* abaikan kalau API tidak didukung */ }
+        }
+
+        window.addEventListener('load', async function() {
+            initBackupSettings();
+            checkStorageQuotaWarning();
+
+            document.getElementById('loadingArea').classList.remove('hidden');
+            const hasDB = await loadFromDB();
+            if (hasDB) {
+                document.getElementById('uploadArea').classList.add('hidden');
+                document.getElementById('loadingArea').classList.remove('hidden');
+                document.getElementById('loadingTitle').textContent = 'Memuat data tersimpan...';
+                document.getElementById('loadingText').textContent = `${allData.length} records dari browser storage`;
+                setProgress(100, 'Siap!');
+                window.__DTH_DATA_READY = true;
+                setTimeout(showDashboard, 300);
+                showToast('Data dimuat dari penyimpanan browser');
+                return;
+            }
+            try {
+                const res = await fetch('data_dth.json');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        allData = data;
+                        await saveToDB(allData);
+                        document.getElementById('uploadArea').classList.add('hidden');
+                        document.getElementById('loadingArea').classList.remove('hidden');
+                        document.getElementById('loadingTitle').textContent = 'Data ditemukan!';
+                        document.getElementById('loadingText').textContent = `Memuat ${data.length} records...`;
+                        setProgress(100, 'Siap!');
+                        window.__DTH_DATA_READY = true;
+                        setTimeout(showDashboard, 300);
+                        return;
+                    }
+                }
+            } catch(e) {}
+            document.getElementById('loadingArea').classList.add('hidden');
+            document.getElementById('uploadArea').classList.remove('hidden');
+            window.__DTH_DATA_READY = true; // selesai boot meski kosong (belum ada upload)
+        });
+
+        // Diekspos supaya Rekap Gabungan bisa mencocokkan No Faktur di sub-tab
+        // "Penjualan-Tidak Ada UM" terhadap data droping DTH ini.
+        window.__SCAN_GET_DTH = function(){
+            try {
+                return (allData || []).map(function(x){
+                    return {
+                        faktur: String(x.no_faktur || '').trim(),
+                        tanggal: x.tanggal_dropping || '',
+                        salesman: x.salesman || '',
+                        nama_outlet: x.nama_outlet || '',
+                        tagihan: Number(x.tagihan) || 0,
+                        ket: x.ket || ''
+                    };
+                });
+            } catch(e) { return []; }
+        };
+    </script>
+</body>
+</html>

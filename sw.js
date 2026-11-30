@@ -1,8 +1,9 @@
-const CACHE_NAME = 'rekap-gabungan-v5';
+const CACHE_NAME = 'rekap-gabungan-v6';
 const APP_SHELL = [
   './index.html',
   './penjualan.html',
   './uangmasuk.html',
+  './dth.html',
   './rekap-ar.html',
   './manifest.json',
   './icon-192.png',
