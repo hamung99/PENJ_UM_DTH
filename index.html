@@ -1282,6 +1282,9 @@
     <button type="button" data-target="frame-scandata" onclick="switchTab(this,'frame-scandata')">
       <span class="icon">🔎</span>Scan Data
     </button>
+    <button type="button" data-target="frame-contiguous" onclick="switchTab(this,'frame-contiguous')">
+      <span class="icon">📑</span>Contiguous Data
+    </button>
   </nav>
   <div id="headerRightActions">
     <div id="parentMenuWrap">
@@ -1340,6 +1343,7 @@
   <div class="app-frame-wrap" id="frame-uangmasuk">
     <iframe id="iframe-uangmasuk" title="Rekap Uang Masuk"></iframe>
   </div>
+  <div class="app-frame-wrap" id="frame-contiguous"></div>
   <div class="app-frame-wrap" id="frame-scandata">
     <div class="scan-wrap">
       <div class="scan-meta-row" id="scanMetaRow">
@@ -1424,7 +1428,6 @@
           </div>
           <button type="button" id="btnScanData" onclick="scanDataRun(false)" title="Wajib pilih Bulan Penjualan dulu (maks. 3 bulan). Mode ringan: hanya Penjualan &amp; Uang Masuk (DTH &amp; AR tidak dibaca).">SCAN DATA</button>
           <button type="button" class="btn-sub-tab" id="btnScanDthAr" onclick="scanDthArRun()" title="Tambahkan pembacaan DTH &amp; Rekap AR ke hasil scan (lebih berat — klik hanya jika perlu)">+ DTH &amp; AR</button>
-          <button type="button" class="btn-sub-tab" id="btnContiguousTab" onclick="switchScanSubTab(this,'scan-contiguous-data')" title="Bandingkan Penjualan &amp; Uang Masuk berdampingan per bulan">Contiguous Data</button>
           <button type="button" class="btn-sub-tab active" id="btnSumberTab" onclick="switchScanSubTab(this,'scan-sumber-data')" title="Gabungan 4 sumber: Penjualan, UM, DTH, AR">Sumber Data</button>
           <div class="scan-gear-wrap" id="scanGearWrap">
             <button type="button" class="btn-scan-gear" id="btnScanGear" onclick="toggleScanGearMenu(event)" title="Opsi Scan Data" aria-label="Opsi Scan Data">⚙️</button>
@@ -1836,6 +1839,17 @@ function switchTab(btn, targetId){
   if (tgt) tgt.classList.add('active');
   // Lazy-load DTH on first activation
   if (targetId === 'frame-dth') ensureDthLoaded();
+  // Contiguous Data kini menjadi tab utama; logika dan sumber datanya tetap sama.
+  if (targetId === 'frame-contiguous') {
+    try {
+      if (typeof populateCdFilters === 'function') populateCdFilters();
+      if (typeof scanResults !== 'undefined' && scanResults && scanResults.scanned) {
+        if (typeof cdLoadData === 'function') cdLoadData({mode: window._cdMode || 'all', silent:true});
+      } else if (typeof showToast === 'function') {
+        showToast('Belum ada hasil scan. Buka tab Scan Data dan tekan SCAN DATA terlebih dahulu.');
+      }
+    } catch(e) { console.warn('Contiguous Data init', e); }
+  }
   // Tampilkan/sembunyikan MENU parent hanya untuk tab Penjualan & Uang Masuk
   updateParentMenuVisibility(targetId);
   closeParentMenu();
@@ -7461,6 +7475,29 @@ var _cdMk0=cdMonthKeysWithPrev;
 cdMonthKeysWithPrev=function(b){if(Array.isArray(b)){var o=[];b.forEach(function(k){_cdMk0(k).forEach(function(x){if(o.indexOf(x)<0)o.push(x)})});return o}return _cdMk0(b)};
 var _cdMl0=cdMonthLabel;
 cdMonthLabel=function(k){return Array.isArray(k)?k.map(_cdMl0).join(' + '):_cdMl0(k)};
+</script>
+<script>
+/* Contiguous Data dipromosikan menjadi tab utama tanpa mengubah isi,
+   filter, perhitungan, atau proses pemuatan datanya. */
+(function(){
+  function promoteContiguousPanel(){
+    var panel = document.getElementById('scan-contiguous-data');
+    var host = document.getElementById('frame-contiguous');
+    if(!panel || !host || panel.parentElement === host) return;
+    panel.classList.remove('scan-panel','active');
+    panel.style.display = 'flex';
+    panel.style.flex = '1';
+    panel.style.minHeight = '0';
+    panel.style.flexDirection = 'column';
+    panel.style.overflow = 'hidden';
+    host.appendChild(panel);
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', promoteContiguousPanel, {once:true});
+  } else {
+    promoteContiguousPanel();
+  }
+})();
 </script>
 </body>
 </html>
