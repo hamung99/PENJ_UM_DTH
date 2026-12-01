@@ -4563,18 +4563,142 @@ function renderSumberDataTable(){
 function exportSumberDataExcel(){
   const data=scanResults.sumberData||[];
   if(!data.length){alert('Tidak ada data untuk di-export. Klik SCAN DATA terlebih dahulu.');return;}
-  const wsData=[['NO','TGL-PEN','NO.FAKTUR','SALES','NOM.FAK','PEMBAYARAN','PRODUK','CUSTOMER','ALAMAT','TGL-UM','NO.FAKTUR-UM','SALES-UM','TAGIHAN-UM','NOM-UM','KET-UM','CEK UM (Customer/Alamat/Sales)','TGL-DTH','KET-DTH','TGL-AR','KET-AR']];
-  data.forEach((row,i)=>{
+  if(typeof XLSX==='undefined'){
+    alert('Library Excel belum termuat (cek koneksi internet), coba reload halaman.');
+    return;
+  }
+
+  /* Header jelas & lengkap — tidak terpotong saat dibuka di Excel */
+  const headers=[
+    'NO','TGL PEN','NO FAKTUR','SALES','NOM FAKTUR','PEMBAYARAN','PRODUK',
+    'CUSTOMER','ALAMAT','TGL UM','NO FAKTUR UM','SALES UM','TAGIHAN UM',
+    'NOM UM','KET UM','CEK UM (Customer/Alamat/Sales)','TGL DTH','KET DTH','TGL AR','KET AR'
+  ];
+
+  const toNum=function(v){
+    if(v===null||v===undefined||v==='') return null;
+    if(typeof v==='number' && isFinite(v)) return v;
+    const s=String(v).trim();
+    if(!s) return null;
+    return scanNum(s);
+  };
+
+  const rows=data.map(function(row,i){
     const mm=row.umMismatch;
     let cek='';
     if(mm){
-      cek = (mm.severity==='high' ? 'BEDA TOKO? ' : 'MIRIP TAPI BEDA ')
-        + '— UM: '+(mm.um.customer||'-')+' / '+(mm.um.alamat||'-')+' / '+(mm.um.sales||'-')
-        + (mm.suggestion ? (' | Kemungkinan No.Faktur benar: '+mm.suggestion.faktur+' ('+Math.round(mm.suggestion.score*100)+'%)') : '');
+      cek=(mm.severity==='high'?'BEDA TOKO? ':'MIRIP TAPI BEDA ')
+        +'— UM: '+(mm.um.customer||'-')+' / '+(mm.um.alamat||'-')+' / '+(mm.um.sales||'-')
+        +(mm.suggestion?(' | Kemungkinan No.Faktur benar: '+mm.suggestion.faktur+' ('+Math.round(mm.suggestion.score*100)+'%)'):'');
     }
-    wsData.push([i+1,(row.penExt?row.penExt.tanggal:row.tanggal)?formatScanDate(row.penExt?row.penExt.tanggal:row.tanggal):'',row.noFaktur||'',row.sales||'',row.nominalFaktur||(row.penExt?row.penExt.nominal:''),row.pembayaran||(row.penExt?row.penExt.pembayaran:''),produkLabelFromKat(row.produkKategori),row.customer||'',row.alamat||'',row.um?formatScanDate(row.um.tanggal):'',row.um&&row.um.faktur?row.um.faktur:'',row.um&&row.um.sales?row.um.sales:'',row.um&&row.um.tagihan?row.um.tagihan:'',row.um?row.um.nominal:'',row.um?(umKetLabels(row.um.ket).map(l=>l.text).join(' / ')+(row.um.keterangan?' | '+row.um.keterangan:'')):'',cek,row.dth?formatScanDate(row.dth.tanggal):'',row.dth?row.dth.keterangan:'',row.ar?formatScanDate(row.ar.tanggal):'',row.ar?getArStatusText(row.ar):'']);
+    const tglPen=(row.penExt?row.penExt.tanggal:row.tanggal);
+    const nomFak=row.nominalFaktur!=null?row.nominalFaktur:(row.penExt?row.penExt.nominal:null);
+    const bayar=row.pembayaran||(row.penExt?row.penExt.pembayaran:'')||'';
+    const ketUm=row.um
+      ?(umKetLabels(row.um.ket).map(function(l){return l.text;}).join(' / ')+(row.um.keterangan?' | '+row.um.keterangan:''))
+      :'';
+    return [
+      i+1,
+      tglPen?formatScanDate(tglPen):'',
+      row.noFaktur||'',
+      row.sales||'',
+      toNum(nomFak),
+      bayar,
+      produkLabelFromKat(row.produkKategori),
+      row.customer||'',
+      row.alamat||'',
+      row.um?formatScanDate(row.um.tanggal):'',
+      (row.um&&row.um.faktur)?row.um.faktur:'',
+      (row.um&&row.um.sales)?row.um.sales:'',
+      toNum(row.um&&row.um.tagihan),
+      toNum(row.um&&row.um.nominal),
+      ketUm,
+      cek,
+      row.dth?formatScanDate(row.dth.tanggal):'',
+      row.dth?(row.dth.keterangan||''):'',
+      row.ar?formatScanDate(row.ar.tanggal):'',
+      row.ar?getArStatusText(row.ar):''
+    ];
   });
-  const ws=XLSX.utils.aoa_to_sheet(wsData),wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Sumber Data'); XLSX.writeFile(wb,'Sumber_Data_'+new Date().toISOString().split('T')[0]+'.xlsx');
+
+  const wsData=[headers].concat(rows);
+  const ws=XLSX.utils.aoa_to_sheet(wsData);
+
+  /* Lebar kolom proporsional — siap dibaca & print landscape */
+  ws['!cols']=[
+    {wch:5},   /* NO */
+    {wch:10},  /* TGL PEN */
+    {wch:14},  /* NO FAKTUR */
+    {wch:10},  /* SALES */
+    {wch:13},  /* NOM FAKTUR */
+    {wch:11},  /* PEMBAYARAN */
+    {wch:9},   /* PRODUK */
+    {wch:20},  /* CUSTOMER */
+    {wch:20},  /* ALAMAT */
+    {wch:10},  /* TGL UM */
+    {wch:14},  /* NO FAKTUR UM */
+    {wch:10},  /* SALES UM */
+    {wch:13},  /* TAGIHAN UM */
+    {wch:13},  /* NOM UM */
+    {wch:22},  /* KET UM */
+    {wch:32},  /* CEK UM */
+    {wch:10},  /* TGL DTH */
+    {wch:18},  /* KET DTH */
+    {wch:10},  /* TGL AR */
+    {wch:18}   /* KET AR */
+  ];
+
+  /* Tinggi baris header sedikit lebih tinggi */
+  ws['!rows']=[{hpt:22}];
+
+  /* Freeze baris header */
+  ws['!views']=[{state:'frozen', ySplit:1, topLeftCell:'A2', activePane:'bottomLeft'}];
+
+  /* AutoFilter di seluruh data */
+  const lastRow=data.length;
+  const lastCol=headers.length-1;
+  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:lastRow,c:lastCol}})};
+
+  /* Format angka ribuan pada kolom uang: E(4), M(12), N(13) — 0-index */
+  const moneyCols={4:1,12:1,13:1};
+  for(let r=1;r<=lastRow;r++){
+    Object.keys(moneyCols).forEach(function(cStr){
+      const c=+cStr;
+      const addr=XLSX.utils.encode_cell({r:r,c:c});
+      const cell=ws[addr];
+      if(!cell) return;
+      if(cell.v===null||cell.v===undefined||cell.v===''){
+        cell.t='s'; cell.v='';
+        return;
+      }
+      const num=typeof cell.v==='number'?cell.v:Number(cell.v);
+      if(isFinite(num)){
+        cell.t='n';
+        cell.v=num;
+        cell.z='#,##0';
+      }
+    });
+  }
+
+  /* Page setup: landscape + fit-to-width agar siap print */
+  ws['!pageSetup']={
+    orientation:'landscape',
+    fitToPage:true,
+    fitToWidth:1,
+    fitToHeight:0,
+    paperSize:9, /* A4 */
+    horizontalCentered:true
+  };
+  ws['!margins']={left:0.25,right:0.25,top:0.4,bottom:0.4,header:0.2,footer:0.2};
+
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Sumber Data');
+
+  const stamp=new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb,'Sumber_Data_'+stamp+'.xlsx');
+  if(typeof showToast==='function'){
+    showToast('Excel siap print diunduh ('+data.length.toLocaleString('id-ID')+' baris).');
+  }
 }
 
 function formatScanDate(v){
@@ -4835,11 +4959,51 @@ function exportRowsToExcel(rows, sheetName, fileLabel){
     return;
   }
   const ws=XLSX.utils.json_to_sheet(rows);
+  const headers=Object.keys(rows[0]||{});
+  /* Lebar kolom otomatis dari header + sampel isi */
+  ws['!cols']=headers.map(function(h){
+    let maxLen=String(h).length;
+    const sample=Math.min(rows.length, 80);
+    for(let i=0;i<sample;i++){
+      const v=rows[i][h];
+      const len=v===null||v===undefined?'':String(v).length;
+      if(len>maxLen) maxLen=len;
+    }
+    const wch=Math.max(6, Math.min(36, maxLen+2));
+    return {wch:wch};
+  });
+  ws['!rows']=[{hpt:22}];
+  ws['!views']=[{state:'frozen', ySplit:1, topLeftCell:'A2', activePane:'bottomLeft'}];
+  if(headers.length){
+    ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:headers.length-1}})};
+  }
+  /* Format angka untuk kolom uang */
+  const moneyRe=/nominal|selisih|tagihan|total|jumlah|nom\.?\s*fak|nom\.?\s*um/i;
+  headers.forEach(function(h,c){
+    if(!moneyRe.test(h)) return;
+    for(let r=1;r<=rows.length;r++){
+      const addr=XLSX.utils.encode_cell({r:r,c:c});
+      const cell=ws[addr];
+      if(!cell) continue;
+      if(cell.v===null||cell.v===undefined||cell.v===''){ cell.t='s'; cell.v=''; continue; }
+      const num=typeof cell.v==='number'?cell.v:Number(cell.v);
+      if(isFinite(num)){ cell.t='n'; cell.v=num; cell.z='#,##0'; }
+    }
+  });
+  ws['!pageSetup']={
+    orientation:'landscape',
+    fitToPage:true,
+    fitToWidth:1,
+    fitToHeight:0,
+    paperSize:9,
+    horizontalCentered:true
+  };
+  ws['!margins']={left:0.3,right:0.3,top:0.4,bottom:0.4,header:0.2,footer:0.2};
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, sheetName.substring(0,31));
   const stamp=new Date().toISOString().slice(0,10);
   XLSX.writeFile(wb, fileLabel+'_'+stamp+'.xlsx');
-  if(typeof showToast==='function') showToast('Excel berhasil diunduh ('+rows.length.toLocaleString('id-ID')+' baris).');
+  if(typeof showToast==='function') showToast('Excel siap print diunduh ('+rows.length.toLocaleString('id-ID')+' baris).');
 }
 
 function exportAdaExcel(){
