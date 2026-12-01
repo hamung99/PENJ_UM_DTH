@@ -2380,8 +2380,10 @@ function onScanUmMonthChecked(cb){
 function populateScanFilterOptions(){
   const penIdx=scanResults.penByMonth;
   const umIdx=scanResults.umByMonth;
-  const bulanPen=penIdx ? [...penIdx.keys()].filter(Boolean).sort() : [];
-  const bulanUm=umIdx ? [...umIdx.keys()].filter(Boolean).sort() : [];
+  // Gabungkan SEMUA bulan yang ada di database dengan bulan hasil scan,
+  // supaya dropdown tidak menyusut jadi hanya bulan yang sedang dimuat.
+  const bulanPen=[...new Set([...(penIdx?[...penIdx.keys()]:[]), ...(_scanKnownMonthsCache||[])])].filter(Boolean).sort();
+  const bulanUm=[...new Set([...(umIdx?[...umIdx.keys()]:[]), ...(scanResults.umMonthsAllList||[])])].filter(Boolean).sort();
   const bayar=new Set();
   const salesPen=new Set();
   const salesUm=new Set();
@@ -3317,6 +3319,8 @@ function scanDataRun(withDthAr){
       // inilah penyebab halaman ngefreeze. Sekarang hanya UM dari bulan terawal yang dipilih
       // sampai seterusnya, dan maksimal SCAN_UM_MAX_ROWS baris terbaru.
       const SCAN_UM_MAX_ROWS = 20000;
+      // Simpan daftar SEMUA bulan UM (sebelum difilter) agar dropdown Bulan UM tetap lengkap.
+      const umMonthsAllList=[...new Set(umRaw.map(monthOf).filter(Boolean))].sort();
       try{
         const earliest = scanMonths.slice().sort()[0];
         const minUmMonth = earliest; // UM mulai dari bulan terawal yang dipilih (mis. Agustus)
@@ -3362,6 +3366,7 @@ function scanDataRun(withDthAr){
         penRawByFaktur,
         umRawAll:umRaw,
         umAll:umAllGrouped,
+        umMonthsAllList,
         activeUmMonth,
         scanMonths:scanMonths.slice(),
         penByMonth,penHistoryByMonth,umByMonth,penKeys,
