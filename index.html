@@ -2612,6 +2612,19 @@ function flushScanFilters(){
 }
   if(_scanFilterPending){
     _scanFilterPending=false;
+    // Data Penjualan hanya dimuat untuk bulan yang dipilih saat SCAN. Bila user menambah bulan
+    // Penjualan yang belum dimuat (mis. Oktober), scan ulang otomatis agar datanya ikut terbaca.
+    try{
+      if(scanResults && scanResults.scanned && !scanBusy && typeof getUiPenMonths==='function'){
+        const loaded=new Set(scanResults.scanMonths||[]);
+        const want=getUiPenMonths().slice(0,3);
+        if(want.length && want.some(m=>!loaded.has(m))){
+          if(typeof showToast==='function') showToast('Memuat data bulan '+want.map(m=>monthLabel(m)).join(' + ')+'…');
+          scanDataRun();
+          return;
+        }
+      }
+    }catch(e){ console.warn('auto-rescan bulan gagal', e); }
     applyScanFilters();
   }
 }
