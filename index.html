@@ -798,9 +798,8 @@
   /* Badge CEK bisa diklik -> modal detail anomali */
   .sd-badge.sd-clickable{cursor:pointer;user-select:none}
   .sd-badge.sd-multi-um{background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc;font-weight:800}
-  .sd-badge.sd-multi-um:hover{background:#c7d2fe;border-color:#6366f1}
+  .sd-badge.sd-multi-um:hover{background:#c7d2fe;border-color:#6366f1;box-shadow:0 0 0 2px rgba(99,102,241,.25)}
   html[data-theme="dark"] .sd-badge.sd-multi-um{background:#1e1b4b;color:#c7d2fe;border-color:#4338ca}
-
   .sd-badge.sd-clickable:hover{filter:brightness(.95);box-shadow:0 0 0 2px rgba(239,68,68,.25);animation:none;opacity:1}
   /* Modal detail anomali Uang Masuk */
   #scanFakturModal .uma-alert{border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-bottom:12px;border:1px solid}
@@ -3982,7 +3981,7 @@ function populateSumberDataList(){
       alamat:p?.alamat||umHits[0]?.alamat||dth?.alamat||ar?.alamat||'',
       produkKategori:penProdKat,
       produkList:penProdList,
-      um:umHits.length?{tanggal:umHits[0].tanggal||'',faktur:(umHits[0]._rerouted?umHits[0]._fakturAsli:umHits[0].faktur)||'',rerouted:umHits.some(x=>x._rerouted),fakturAsli:((umHits.find(x=>x._rerouted)||{})._fakturAsli)||'',rerouteHits:umHits.filter(x=>x._rerouted).map(x=>({faktur:x._fakturAsli||'',tanggal:x.tanggal||'',customer:x.customer||'',alamat:x.alamat||'',sales:x.sales||'',nominal:num(x.total),tagihan:num(x.tagihan),jenis:x.jenis||'',ket:x.ket||''})),sales:umHits[0].sales||'',nominal:umTotal,tagihan:umHits.reduce((m,x)=>Math.max(m,num(x.tagihan)),0),ket:[...new Set(umHits.map(x=>String(x.ket||'').trim()).filter(Boolean))].join(' | '),keterangan:umHits.map(x=>[x.customer,x.alamat,x.sales,x.jenis].filter(Boolean).join(' · ')).filter(Boolean).join(' | '),count:umHits.length}:null,
+      um:umHits.length?{tanggal:umHits[0].tanggal||'',faktur:(umHits[0]._rerouted?umHits[0]._fakturAsli:umHits[0].faktur)||'',rerouted:umHits.some(x=>x._rerouted),fakturAsli:((umHits.find(x=>x._rerouted)||{})._fakturAsli)||'',rerouteHits:umHits.filter(x=>x._rerouted).map(x=>({faktur:x._fakturAsli||'',tanggal:x.tanggal||'',customer:x.customer||'',alamat:x.alamat||'',sales:x.sales||'',nominal:num(x.total),tagihan:num(x.tagihan),jenis:x.jenis||'',ket:x.ket||''})),sales:umHits[0].sales||'',nominal:umTotal,tagihan:umHits.reduce((m,x)=>Math.max(m,num(x.tagihan)),0),ket:[...new Set(umHits.map(x=>String(x.ket||'').trim()).filter(Boolean))].join(' | '),keterangan:umHits.map(x=>[x.customer,x.alamat,x.sales,x.jenis].filter(Boolean).join(' · ')).filter(Boolean).join(' | '),count:umHits.length,hits:umHits.map(x=>({tanggal:x.tanggal||'',faktur:(x._rerouted?x._fakturAsli:x.faktur)||'',sales:x.sales||'',customer:x.customer||'',alamat:x.alamat||'',nominal:num(x.total),tagihan:num(x.tagihan),jenis:x.jenis||'',ket:x.ket||'',rerouted:!!x._rerouted}))}:null,
       umMismatch,
       dth:dth?{tanggal:dth.tanggal||dth.tanggal_dropping||'',keterangan:[dth.faktur,dth.nama_outlet,dth.salesman,dth.tagihan!=null?rupiahScan(dth.tagihan):'',dth.ket].filter(Boolean).join(' · '),nominal:num(dth.tagihan)}:null,
       ar:ar?{tanggal:ar.tanggal||'',keterangan:[ar.faktur,ar.customer,ar.alamat,ar.sales,ar.nominal!=null?rupiahScan(ar.nominal):'',ar.keterangan].filter(Boolean).join(' · '),nominal:num(ar.nominal),sisa:ar.sisa!=null&&ar.sisa!==''?num(ar.sisa):null,bayar:(ar.bayar!=null&&ar.bayar!=='')?num(ar.bayar):null,sumber:String(ar.sumber||''),status:String(ar.status||'').trim()}:null,
@@ -5401,7 +5400,7 @@ function openUmMultiModal(absIdx){
       + '<td class="num"><b>'+rupiahScan(totalNom)+'</b></td>'
       + '<td colspan="2"></td>'
       + '</tr></tfoot></table></div>';
-    h += '<p class="uma-note" style="margin-top:10px">Ini adalah rincian baris Uang Masuk yang digabung ke No Faktur yang sama. '
+    h += '<p class="uma-note" style="margin-top:10px">Rincian baris Uang Masuk yang digabung ke No Faktur yang sama. '
       + 'Kolom NOM UM di tabel Sumber Data menampilkan jumlah total dari semua baris di atas.</p>';
     body.innerHTML = h;
     if(footer){
@@ -5411,9 +5410,8 @@ function openUmMultiModal(absIdx){
         + '<button type="button" class="sfm-btn-gray" onclick="closeFakturModal()">Tutup</button>'
         + '</div>';
     }
-    m.classList.add('show');
-    try{ m.setAttribute('aria-hidden','false'); }catch(e){}
-  }catch(e){ console.warn('openUmMultiModal', e); }
+    m.classList.add('open');
+  }catch(e){ console.error('openUmMultiModal error:',e); }
 }
 
 function openUmRerouteModal(absIdx){
