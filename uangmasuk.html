@@ -489,17 +489,23 @@ function extractDateFromSheetName(name){
 function parseSheetRows(rows, sheetName){
   const recs = [];
   let tanggal = extractDateFromSheetName(sheetName);
+  const tanggalDariNama = tanggal; let tahunHeader = null, tanggalHeader = null;
   for(const row of rows.slice(0,10)){
     for(const cell of row){
       if(typeof cell === 'string'){
         const m = cell.match(/(\d{2}\/\d{2}\/\d{4})/);
         if(m){
           const p = m[1].split('/');
-          tanggal = p[2]+'-'+p[1]+'-'+p[0];
+          tanggalHeader = p[2]+'-'+p[1]+'-'+p[0]; tahunHeader = p[2];
         }
       }
     }
   }
+  if(tanggalDariNama){
+    // Nama sheet (mis. "30-11") jadi acuan utama; judul di dalam sheet kadang tidak diperbarui saat sheet disalin.
+    tanggal = (tahunHeader || tanggalDariNama.slice(0,4)) + tanggalDariNama.slice(4);
+    if(tanggalHeader && tanggalHeader !== tanggal) console.warn('[UM] Sheet "'+sheetName+'": judul tanggal ('+tanggalHeader+') berbeda dengan nama sheet, dipakai '+tanggal);
+  } else if(tanggalHeader){ tanggal = tanggalHeader; }
   let currentSection = null, currentSales = null, headerFound = false;
   for(const row of rows){
     const rowText = row.map(c => (c ? String(c).toUpperCase() : '')).join(' ');
@@ -653,17 +659,23 @@ function extractDateFromSheetName(name){
 function parseSheetRows(rows, sheetName){
   const recs = [];
   let tanggal = extractDateFromSheetName(sheetName);
+  const tanggalDariNama = tanggal; let tahunHeader = null, tanggalHeader = null;
   for(const row of rows.slice(0,10)){
     for(const cell of row){
       if(typeof cell === 'string'){
         const m = cell.match(/(\d{2}\/\d{2}\/\d{4})/);
         if(m){
           const p = m[1].split('/');
-          tanggal = `${p[2]}-${p[1]}-${p[0]}`;
+          tanggalHeader = `${p[2]}-${p[1]}-${p[0]}`; tahunHeader = p[2];
         }
       }
     }
   }
+  if(tanggalDariNama){
+    // Nama sheet (mis. "30-11") jadi acuan utama; judul di dalam sheet kadang tidak diperbarui saat sheet disalin.
+    tanggal = (tahunHeader || tanggalDariNama.slice(0,4)) + tanggalDariNama.slice(4);
+    if(tanggalHeader && tanggalHeader !== tanggal) console.warn('[UM] Sheet "'+sheetName+'": judul tanggal ('+tanggalHeader+') berbeda dengan nama sheet, dipakai '+tanggal);
+  } else if(tanggalHeader){ tanggal = tanggalHeader; }
   let currentSection = null, currentSales = null, headerFound = false;
   for(const row of rows){
     const rowText = row.map(c => (c ? String(c).toUpperCase() : '')).join(' ');
