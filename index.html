@@ -632,7 +632,7 @@
   .scan-table-multi td{padding:4px 4px;border-bottom:1px solid #e2e8f0;white-space:nowrap;vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
   .scan-table-multi td.num{text-align:right;font-variant-numeric:tabular-nums}
   .scan-table-multi td.pen-tgl,.scan-table-multi td.pen-sales,.scan-table-multi td.pen-nom,.scan-table-multi td.pen-bayar,.scan-table-multi td.pen-produk,
-  .scan-table-multi td.um-tgl,.scan-table-multi td.um-tag,.scan-table-multi td.um-nom{padding-left:2px;padding-right:3px}
+  .scan-table-multi td.um-tgl,.scan-table-multi td.um-sales,.scan-table-multi td.um-tag,.scan-table-multi td.um-nom{padding-left:2px;padding-right:3px}
   .scan-table-multi td.pen-produk{font-weight:600}
   .scan-table-multi .pen-ext{color:#64748b;font-style:italic}
   .scan-table-multi .pen-none{color:#94a3b8}
@@ -640,18 +640,19 @@
 
   /* Lebar proporsional — tanggal sempit (dd/mm/yy), ket UM/DTH/AR lebih lega */
   .scan-table-multi col.c-no{width:28px}
-  .scan-table-multi col.c-tgl{width:50px}
-  .scan-table-multi col.c-faktur{width:96px}
-  .scan-table-multi col.c-sales{width:46px}
+  .scan-table-multi col.c-tgl{width:42px}
+  .scan-table-multi col.c-faktur{width:82px}
+  .scan-table-multi col.c-sales{width:40px}
   .scan-table-multi col.c-nom{width:68px}
-  .scan-table-multi col.c-bayar{width:52px}
-  .scan-table-multi col.c-produk{width:50px}
+  .scan-table-multi col.c-bayar{width:44px}
+  .scan-table-multi col.c-produk{width:42px}
   .scan-table-multi col.c-cust{width:90px}
   .scan-table-multi col.c-alamat{width:92px}
   .scan-table-multi col.c-um-tgl{width:50px}
+  .scan-table-multi col.c-um-sales{width:46px}
   .scan-table-multi col.c-um-tag{width:68px}
   .scan-table-multi col.c-um-nom{width:68px}
-  .scan-table-multi col.c-um-ket{width:130px}
+  .scan-table-multi col.c-um-ket{width:150px}
   .scan-table-multi col.c-dth-tgl{width:58px}
   .scan-table-multi col.c-dth-ket{width:120px}
   .scan-table-multi col.c-ar-tgl{width:58px}
@@ -711,7 +712,7 @@
 
   /* Body cell tint ringan per grup (tetap lembut agar data mudah dibaca) */
   .scan-table-multi td.pen-no,.scan-table-multi td.pen-tgl,.scan-table-multi td.pen-faktur,.scan-table-multi td.pen-sales,.scan-table-multi td.pen-nom,.scan-table-multi td.pen-bayar,.scan-table-multi td.pen-produk,.scan-table-multi td.pen-cust,.scan-table-multi td.pen-alamat{background:#F8FAFC;color:#334155}
-  .scan-table-multi td.um-tgl,.scan-table-multi td.um-tag,.scan-table-multi td.um-nom,.scan-table-multi td.um-ket{background:#F0FDFA;color:#334155}
+  .scan-table-multi td.um-tgl,.scan-table-multi td.um-sales,.scan-table-multi td.um-tag,.scan-table-multi td.um-nom,.scan-table-multi td.um-ket{background:#F0FDFA;color:#334155}
   .scan-table-multi td.dth-tgl,.scan-table-multi td.dth-ket{background:#F5F3FF;color:#334155}
   .scan-table-multi td.ar-tgl,.scan-table-multi td.ar-ket{background:#F8FAFC;color:#334155}
   
@@ -952,6 +953,7 @@
   html[data-theme="dark"] .scan-table-multi td.pen-cust,
   html[data-theme="dark"] .scan-table-multi td.pen-alamat{background:#0f172a!important}
   html[data-theme="dark"] .scan-table-multi td.um-tgl,
+  html[data-theme="dark"] .scan-table-multi td.um-sales,
   html[data-theme="dark"] .scan-table-multi td.um-tag,
   html[data-theme="dark"] .scan-table-multi td.um-nom,
   html[data-theme="dark"] .scan-table-multi td.um-ket{background:#0f1f1c!important}
@@ -3688,7 +3690,7 @@ function populateSumberDataList(){
       alamat:p?.alamat||umHits[0]?.alamat||dth?.alamat||ar?.alamat||'',
       produkKategori:penProdKat,
       produkList:penProdList,
-      um:umHits.length?{tanggal:umHits[0].tanggal||'',nominal:umTotal,tagihan:umHits.reduce((m,x)=>Math.max(m,num(x.tagihan)),0),ket:[...new Set(umHits.map(x=>String(x.ket||'').trim()).filter(Boolean))].join(' | '),keterangan:umHits.map(x=>[x.customer,x.alamat,x.sales,x.jenis].filter(Boolean).join(' · ')).filter(Boolean).join(' | '),count:umHits.length}:null,
+      um:umHits.length?{tanggal:umHits[0].tanggal||'',sales:umHits[0].sales||'',nominal:umTotal,tagihan:umHits.reduce((m,x)=>Math.max(m,num(x.tagihan)),0),ket:[...new Set(umHits.map(x=>String(x.ket||'').trim()).filter(Boolean))].join(' | '),keterangan:umHits.map(x=>[x.customer,x.alamat,x.sales,x.jenis].filter(Boolean).join(' · ')).filter(Boolean).join(' | '),count:umHits.length}:null,
       umMismatch,
       dth:dth?{tanggal:dth.tanggal||dth.tanggal_dropping||'',keterangan:[dth.faktur,dth.nama_outlet,dth.salesman,dth.tagihan!=null?rupiahScan(dth.tagihan):'',dth.ket].filter(Boolean).join(' · '),nominal:num(dth.tagihan)}:null,
       ar:ar?{tanggal:ar.tanggal||'',keterangan:[ar.faktur,ar.customer,ar.alamat,ar.sales,ar.nominal!=null?rupiahScan(ar.nominal):'',ar.keterangan].filter(Boolean).join(' · '),nominal:num(ar.nominal),sisa:ar.sisa!=null&&ar.sisa!==''?num(ar.sisa):null,bayar:(ar.bayar!=null&&ar.bayar!=='')?num(ar.bayar):null,sumber:String(ar.sumber||''),status:String(ar.status||'').trim()}:null,
@@ -4207,7 +4209,7 @@ function renderSumberDataTable(){
   const {rows:data}=pageSlice(allData,'sumberData');
   const esc=v=>escScan(v==null?'':String(v));
   const badge=(text,kind)=>text?'<span class="sd-badge sd-'+kind+'">'+esc(text)+'</span>':'';
-  let html='<table class="scan-table-multi'+(scanIncludeDthAr?'':' no-dthar')+'"><colgroup><col class="c-no"><col class="c-tgl"><col class="c-faktur"><col class="c-sales"><col class="c-nom"><col class="c-bayar"><col class="c-produk"><col class="c-cust"><col class="c-alamat"><col class="c-um-tgl"><col class="c-um-tag"><col class="c-um-nom"><col class="c-um-ket"><col class="c-dth-tgl"><col class="c-dth-ket"><col class="c-ar-tgl"><col class="c-ar-ket"></colgroup><thead><tr><th colspan="9" class="h-pen">📋 REKAP PENJUALAN</th><th colspan="4" class="h-um">💰 UANG MASUK</th><th colspan="2" class="h-dth">📦 DTH</th><th colspan="2" class="h-ar">🗂️ REKAP AR</th></tr><tr><th class="h-pen">NO</th><th class="h-pen" title="Tanggal Faktur">TGL</th><th class="h-pen">NO FAKTUR</th><th class="h-pen">SALES</th><th class="h-pen num">NOMINAL</th><th class="h-pen" title="Jenis Bayar">BAYAR</th><th class="h-pen" title="Fitri / Rupa2 (selain Fitri)">PRODUK</th><th class="h-pen">CUSTOMER</th><th class="h-pen">ALAMAT</th><th class="h-um border-sep" title="Tanggal Uang Masuk">TGL UM</th><th class="h-um num" title="Tagihan (dari Excel Uang Masuk)">TAGIHAN</th><th class="h-um num" title="Nominal Uang Masuk">NOM UM</th><th class="h-um">KETERANGAN UM</th><th class="h-dth border-sep">TGL DTH</th><th class="h-dth">KETERANGAN DTH</th><th class="h-ar border-sep">TGL AR</th><th class="h-ar">KETERANGAN AR</th></tr></thead><tbody>';
+  let html='<table class="scan-table-multi'+(scanIncludeDthAr?'':' no-dthar')+'"><colgroup><col class="c-no"><col class="c-tgl"><col class="c-faktur"><col class="c-sales"><col class="c-nom"><col class="c-bayar"><col class="c-produk"><col class="c-cust"><col class="c-alamat"><col class="c-um-tgl"><col class="c-um-sales"><col class="c-um-tag"><col class="c-um-nom"><col class="c-um-ket"><col class="c-dth-tgl"><col class="c-dth-ket"><col class="c-ar-tgl"><col class="c-ar-ket"></colgroup><thead><tr><th colspan="9" class="h-pen">📋 REKAP PENJUALAN</th><th colspan="5" class="h-um">💰 UANG MASUK</th><th colspan="2" class="h-dth">📦 DTH</th><th colspan="2" class="h-ar">🗂️ REKAP AR</th></tr><tr><th class="h-pen">NO</th><th class="h-pen" title="Tanggal Faktur">TGL</th><th class="h-pen">NO FAKTUR</th><th class="h-pen">SALES</th><th class="h-pen num">NOMINAL</th><th class="h-pen" title="Jenis Bayar">BAYAR</th><th class="h-pen" title="Fitri / Rupa2 (selain Fitri)">PRODUK</th><th class="h-pen">CUSTOMER</th><th class="h-pen">ALAMAT</th><th class="h-um border-sep" title="Tanggal Uang Masuk">TGL UM</th><th class="h-um" title="Sales dari Uang Masuk">SALES</th><th class="h-um num" title="Tagihan (dari Excel Uang Masuk)">TAGIHAN</th><th class="h-um num" title="Nominal Uang Masuk">NOM UM</th><th class="h-um">KETERANGAN UM</th><th class="h-dth border-sep">TGL DTH</th><th class="h-dth">KETERANGAN DTH</th><th class="h-ar border-sep">TGL AR</th><th class="h-ar">KETERANGAN AR</th></tr></thead><tbody>';
   const pageStart=((scanPage.sumberData||1)-1)*(scanPageSize||SCAN_PAGE_SIZE_DEFAULT);
   let no=pageStart+1;
   data.forEach((row,rowIdx)=>{
@@ -4256,7 +4258,7 @@ function renderSumberDataTable(){
     } else {
       nomCell=bayarCell='<span class="pen-none" title="Faktur ini tidak ditemukan di Data Penjualan">—</span>';
     }
-    html+='<tr><td class="pen-no">'+(no++)+'</td><td class="pen-tgl">'+(tglShow?formatScanDate(tglShow):'')+'</td><td class="pen-faktur" title="'+esc(fkDisp)+'">'+fkCell+'</td><td class="pen-sales" title="'+esc(row.sales)+'">'+esc(row.sales)+'</td><td class="pen-nom num">'+nomCell+'</td><td class="pen-bayar">'+bayarCell+'</td><td class="pen-produk">'+esc(produkCell)+'</td><td class="pen-cust" title="'+esc(row.customer)+'">'+esc(row.customer)+'</td><td class="pen-alamat" title="'+esc(row.alamat)+'">'+esc(row.alamat)+'</td><td class="um-tgl">'+(um?formatScanDate(um.tanggal):'')+'</td><td class="um-tag num">'+(um&&um.tagihan?rupiahScan(um.tagihan):'')+'</td><td class="um-nom num">'+(um?rupiahScan(um.nominal):'')+'</td><td class="'+umKetCls+'" title="'+umKetTitle+'">'+umKetBody+'</td><td class="dth-tgl">'+(dth?formatScanDate(dth.tanggal):'')+'</td><td class="dth-ket" title="'+esc(dth?dth.keterangan:'')+'">'+(dth?badge('ADA','dth')+' '+esc(dth.keterangan):'')+'</td><td class="ar-tgl">'+(ar?formatScanDate(ar.tanggal):'')+'</td><td class="ar-ket"'+(ar?' style="cursor:pointer" onclick="openFakturModal(\'sumberData\','+absIdx+')"':'')+' title="'+esc(ar?arKetFull(ar)+' (klik untuk detail)':'')+'">'+(ar?getArStatusBadge(ar)+' '+esc(arKetFull(ar)):'')+'</td></tr>';
+    html+='<tr><td class="pen-no">'+(no++)+'</td><td class="pen-tgl">'+(tglShow?formatScanDate(tglShow):'')+'</td><td class="pen-faktur" title="'+esc(fkDisp)+'">'+fkCell+'</td><td class="pen-sales" title="'+esc(row.sales)+'">'+esc(row.sales)+'</td><td class="pen-nom num">'+nomCell+'</td><td class="pen-bayar">'+bayarCell+'</td><td class="pen-produk">'+esc(produkCell)+'</td><td class="pen-cust" title="'+esc(row.customer)+'">'+esc(row.customer)+'</td><td class="pen-alamat" title="'+esc(row.alamat)+'">'+esc(row.alamat)+'</td><td class="um-tgl">'+(um?formatScanDate(um.tanggal):'')+'</td><td class="um-sales" title="'+(um&&um.sales?esc(um.sales):'')+'">'+(um&&um.sales?esc(um.sales):'')+'</td><td class="um-tag num">'+(um&&um.tagihan?rupiahScan(um.tagihan):'')+'</td><td class="um-nom num">'+(um?rupiahScan(um.nominal):'')+'</td><td class="'+umKetCls+'" title="'+umKetTitle+'">'+umKetBody+'</td><td class="dth-tgl">'+(dth?formatScanDate(dth.tanggal):'')+'</td><td class="dth-ket" title="'+esc(dth?dth.keterangan:'')+'">'+(dth?badge('ADA','dth')+' '+esc(dth.keterangan):'')+'</td><td class="ar-tgl">'+(ar?formatScanDate(ar.tanggal):'')+'</td><td class="ar-ket"'+(ar?' style="cursor:pointer" onclick="openFakturModal(\'sumberData\','+absIdx+')"':'')+' title="'+esc(ar?arKetFull(ar)+' (klik untuk detail)':'')+'">'+(ar?getArStatusBadge(ar)+' '+esc(arKetFull(ar)):'')+'</td></tr>';
   });
   html+='</tbody></table>'; container.innerHTML=html; renderPager('pager-sumber-data','sumberData',allData.length);
 }
@@ -4266,7 +4268,7 @@ function renderSumberDataTable(){
 function exportSumberDataExcel(){
   const data=scanResults.sumberData||[];
   if(!data.length){alert('Tidak ada data untuk di-export. Klik SCAN DATA terlebih dahulu.');return;}
-  const wsData=[['NO','TGL-PEN','NO.FAKTUR','SALES','NOM.FAK','PEMBAYARAN','PRODUK','CUSTOMER','ALAMAT','TGL-UM','TAGIHAN-UM','NOM-UM','KET-UM','CEK UM (Customer/Alamat/Sales)','TGL-DTH','KET-DTH','TGL-AR','KET-AR']];
+  const wsData=[['NO','TGL-PEN','NO.FAKTUR','SALES','NOM.FAK','PEMBAYARAN','PRODUK','CUSTOMER','ALAMAT','TGL-UM','SALES-UM','TAGIHAN-UM','NOM-UM','KET-UM','CEK UM (Customer/Alamat/Sales)','TGL-DTH','KET-DTH','TGL-AR','KET-AR']];
   data.forEach((row,i)=>{
     const mm=row.umMismatch;
     let cek='';
@@ -4275,7 +4277,7 @@ function exportSumberDataExcel(){
         + '— UM: '+(mm.um.customer||'-')+' / '+(mm.um.alamat||'-')+' / '+(mm.um.sales||'-')
         + (mm.suggestion ? (' | Kemungkinan No.Faktur benar: '+mm.suggestion.faktur+' ('+Math.round(mm.suggestion.score*100)+'%)') : '');
     }
-    wsData.push([i+1,(row.penExt?row.penExt.tanggal:row.tanggal)?formatScanDate(row.penExt?row.penExt.tanggal:row.tanggal):'',row.noFaktur||'',row.sales||'',row.nominalFaktur||(row.penExt?row.penExt.nominal:''),row.pembayaran||(row.penExt?row.penExt.pembayaran:''),produkLabelFromKat(row.produkKategori),row.customer||'',row.alamat||'',row.um?formatScanDate(row.um.tanggal):'',row.um&&row.um.tagihan?row.um.tagihan:'',row.um?row.um.nominal:'',row.um?(umKetLabels(row.um.ket).map(l=>l.text).join(' / ')+(row.um.keterangan?' | '+row.um.keterangan:'')):'',cek,row.dth?formatScanDate(row.dth.tanggal):'',row.dth?row.dth.keterangan:'',row.ar?formatScanDate(row.ar.tanggal):'',row.ar?getArStatusText(row.ar):'']);
+    wsData.push([i+1,(row.penExt?row.penExt.tanggal:row.tanggal)?formatScanDate(row.penExt?row.penExt.tanggal:row.tanggal):'',row.noFaktur||'',row.sales||'',row.nominalFaktur||(row.penExt?row.penExt.nominal:''),row.pembayaran||(row.penExt?row.penExt.pembayaran:''),produkLabelFromKat(row.produkKategori),row.customer||'',row.alamat||'',row.um?formatScanDate(row.um.tanggal):'',row.um&&row.um.sales?row.um.sales:'',row.um&&row.um.tagihan?row.um.tagihan:'',row.um?row.um.nominal:'',row.um?(umKetLabels(row.um.ket).map(l=>l.text).join(' / ')+(row.um.keterangan?' | '+row.um.keterangan:'')):'',cek,row.dth?formatScanDate(row.dth.tanggal):'',row.dth?row.dth.keterangan:'',row.ar?formatScanDate(row.ar.tanggal):'',row.ar?getArStatusText(row.ar):'']);
   });
   const ws=XLSX.utils.aoa_to_sheet(wsData),wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Sumber Data'); XLSX.writeFile(wb,'Sumber_Data_'+new Date().toISOString().split('T')[0]+'.xlsx');
 }
