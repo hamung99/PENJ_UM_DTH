@@ -1304,7 +1304,7 @@ window.__SCAN_GET_ACTIVE_MONTH = function(){ try { return filterMonth || ''; } c
 window.__SCAN_GET_UANGMASUK = function(){
   try {
     return (records||[]).map(function(x){
-      return {faktur:String(x.No_Faktur??'').trim(),tanggal:x.Tanggal_Laporan||'',sales:String(x.Sales||'').trim(),customer:String(x.Nama_Toko||'').trim(),alamat:String(x.Alamat||'').trim(),total:x.Total,jenis:String(x.Jenis||'').trim()};
+      return {faktur:String(x.No_Faktur??'').trim(),tanggal:x.Tanggal_Laporan||'',sales:String(x.Sales||'').trim(),customer:String(x.Nama_Toko||'').trim(),alamat:String(x.Alamat||'').trim(),total:x.Total,jenis:String(x.Jenis||'').trim(),tagihan:Number(x.Tagihan_Nominal)||0,ket:String(x.Keterangan||'').trim()};
     });
   } catch(e){ return []; }
 };
