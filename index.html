@@ -4207,6 +4207,8 @@ function renderSumberDataTable(){
     // Kolom Keterangan UM: kalau ada indikasi No.Faktur cocok tapi Customer/Alamat/Sales
     // beda (kemungkinan salah ketik No Faktur di sisi Uang Masuk), tampilkan badge
     // peringatan + tooltip pembanding, bukan badge "ADA" biasa.
+    const produkCell = produkLabelFromKat(row.produkKategori);
+    const umLblHtml = um ? umKetLabels(um.ket).map(l=>'<span class="sd-badge sd-'+l.kind+'">'+esc(l.text)+'</span>').join(' ') : '';
     let umKetCls='um-ket', umKetTitle=esc(um?(um.keterangan+(um.ket?'\nKET: '+um.ket:'')):''), umKetBody='';
     if(um && mm){
       umKetCls += mm.severity==='high' ? ' um-mismatch-high' : ' um-mismatch-low';
@@ -4231,8 +4233,6 @@ function renderSumberDataTable(){
     //  - lainnya : memang tidak ada di Data Penjualan -> tanda "—"
     const pe=row.penExt, isGab=(row.rowType==='gabungan');
     const tglShow = pe ? pe.tanggal : ((!isGab && ar && ar.tanggal) ? ar.tanggal : row.tanggal);
-    const produkCell = produkLabelFromKat(row.produkKategori);
-    const umLblHtml = um ? umKetLabels(um.ket).map(l=>'<span class="sd-badge sd-'+l.kind+'">'+esc(l.text)+'</span>').join(' ') : '';
     let nomCell, bayarCell;
     if(isGab){
       nomCell=row.nominalFaktur?rupiahScan(row.nominalFaktur):''; bayarCell=esc(row.pembayaran);
