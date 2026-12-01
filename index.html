@@ -422,7 +422,14 @@
   .scan-gear-menu .btn-export-excel{height:32px}
 
   /* ===== MENU GERIGI SCAN (4 filter bergrup) ===== */
-  .scan-gear-menu{min-width:250px;padding:6px 0}
+  .scan-gear-menu{min-width:270px;padding:6px 0}
+  .scan-gear-menu .gm-title,.scan-gear-menu .gm-reset{white-space:nowrap}
+  .scan-gear-menu .gm-hint{margin:4px 10px 2px;padding:7px 9px;border-radius:6px;background:#f1f5f9;color:#475569;font-size:11px;line-height:1.4;display:flex;flex-direction:column;gap:5px}
+  .scan-gear-menu .gm-hint[hidden]{display:none}
+  .scan-gear-menu .gm-hint button{align-self:flex-start;appearance:none;border:1px solid #2563eb;background:#fff;color:#2563eb;font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px;cursor:pointer}
+  .scan-gear-menu .gm-hint button:hover{background:#eff6ff}
+  html[data-theme="dark"] .scan-gear-menu .gm-hint{background:#0f172a;color:#94a3b8}
+  html[data-theme="dark"] .scan-gear-menu .gm-hint button{background:#1e293b;color:#93c5fd;border-color:#3b82f6}
   .scan-gear-menu .gm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px 4px}
   .scan-gear-menu .gm-title{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748b}
   .scan-gear-menu .gm-title-solo{padding:4px 12px 2px}
@@ -1375,6 +1382,10 @@
               <button type="button" class="gm-item gm-bad" id="gmCuriga" data-key="curiga" onclick="setGearFilter('curiga')" title="Uang Masuk yang cocok No Faktur-nya tapi Customer/Alamat/Sales beda, atau yang dipasangkan otomatis karena No Faktur UM kemungkinan salah ketik.">
                 <span class="gm-check"></span><span class="gm-label">Data UM mencurigakan</span><span class="gm-cnt"></span>
               </button>
+              <div class="gm-hint" id="gmHint" hidden>
+                <span>“Bayar Titip” &amp; “Tidak ada di mana pun” butuh data DTH &amp; AR.</span>
+                <button type="button" onclick="closeScanGearMenu(); scanDthArRun();">Muat DTH &amp; AR</button>
+              </div>
               <div class="gm-sep"></div>
               <div class="gm-title gm-title-solo">Lihat</div>
               <button type="button" class="gm-item gm-plain gear-menu-action btn-ringkasan-scan" id="btnScanRingkasan" onclick="switchScanSubTab(this,'scan-ringkasan'); closeScanGearMenu();" title="Tampilkan ringkasan hasil Scan Data"><span class="gm-ico">📊</span><span class="gm-label">Ringkasan</span></button>
@@ -1923,8 +1934,14 @@ function setGearFilter(key){
   scanResults[flag]=turningOn;
   scanPage.sumberData=1;
   applySumberDataFilters();
-  renderSumberDataTable();
+  gearShowSumberData();
   closeScanGearMenu();
+}
+/** Filter hanya bermakna di tabel Sumber Data -> kalau sedang di Ringkasan, pindah otomatis. */
+function gearShowSumberData(){
+  const onRingkasan=document.getElementById('scan-ringkasan')?.classList.contains('active');
+  if(onRingkasan) switchScanSubTab(document.getElementById('btnSumberTab'),'scan-sumber-data');
+  else renderSumberDataTable();
 }
 function resetGearFilter(){
   if(!scanResults) scanResults={};
@@ -1932,7 +1949,7 @@ function resetGearFilter(){
   scanResults.penAdaUmKosongTempo=false; scanResults.penAdaUmKosongCash=false; scanResults.umMismatchOnly=false;
   scanPage.sumberData=1;
   applySumberDataFilters();
-  renderSumberDataTable();
+  gearShowSumberData();
 }
 function updateGearMenu(){
   document.querySelectorAll('#scanGearMenu .gm-item[data-key]').forEach(b=>{ if(!b.dataset.tip) b.dataset.tip=b.title; });
@@ -1964,6 +1981,7 @@ function updateGearMenu(){
     btn.title=needAr?'Klik tombol “+ DTH & AR” dulu supaya filter ini bisa dipakai.':(btn.dataset.tip||btn.title);
   });
   const rs=document.getElementById('gmReset'); if(rs) rs.hidden=!anyOn;
+  const ht=document.getElementById('gmHint'); if(ht) ht.hidden=arReady;
   const g=document.getElementById('btnScanGear'); if(g) g.classList.toggle('has-filter',anyOn);
   // Filter Bulan UM tidak relevan saat "Belum ada UM"/"Tidak ada di mana pun" aktif
   const umBtn=document.getElementById('fltBulanUMBtn')||document.getElementById('fltBulanUmBtn');
