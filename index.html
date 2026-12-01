@@ -3132,7 +3132,7 @@ function initScanMonthDropdown(){
     if(pw && typeof pw.__SCAN_GET_MONTHS==='function'){
       Promise.resolve(pw.__SCAN_GET_MONTHS()).then(function(months){
         const sorted=[...new Set((months||[]).filter(Boolean))].sort();
-        if(!sorted.length) return;
+        if(!sorted.length){ if(tries<60) setTimeout(attempt,500); return; }
         _scanKnownMonthsCache=sorted;
         if(typeof fillScanMonthDropdown==='function') fillScanMonthDropdown(sorted);
         // Auto-pilih bulan terakhir HANYA jika belum ada pilihan user sama sekali
@@ -3212,7 +3212,13 @@ function scanDataRun(withDthAr){
         const needM=new Set(selM);
         // (tanpa tambahan bulan sebelumnya: hanya bulan yang dipilih, maks. 3 bulan)
         let fin=false, tRef=null;
-        const go=function(){ if(fin) return; fin=true; clearTimeout(tRef); setTimeout(attempt,50); };
+        const monthsP=(typeof pw.__SCAN_GET_MONTHS==='function')
+          ? Promise.resolve(pw.__SCAN_GET_MONTHS()).then(function(m){
+              const srt=[...new Set((m||[]).filter(Boolean))].sort();
+              if(srt.length) _scanKnownMonthsCache=srt;
+            }).catch(function(){})
+          : Promise.resolve();
+        const go=function(){ if(fin) return; Promise.resolve(monthsP).finally(function(){ if(fin) return; fin=true; clearTimeout(tRef); setTimeout(attempt,50); }); };
         tRef=setTimeout(function(){ console.warn('[SCAN] muat data timeout 15s, lanjut.'); go(); }, 15000);
         if(selM.length && typeof pw.__SCAN_GET_PENJUALAN_MONTHS==='function'){
           console.log('[SCAN] memuat bulan:', [...needM].join(','));
