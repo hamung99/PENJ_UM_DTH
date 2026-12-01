@@ -420,6 +420,55 @@
   .scan-gear-menu .gear-menu-action:last-child{margin-bottom:0}
   .scan-gear-menu .btn-pen-um-kosong{height:32px}
   .scan-gear-menu .btn-export-excel{height:32px}
+
+  /* ===== MENU GERIGI SCAN (4 filter bergrup) ===== */
+  .scan-gear-menu{min-width:250px;padding:6px 0}
+  .scan-gear-menu .gm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px 4px}
+  .scan-gear-menu .gm-title{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748b}
+  .scan-gear-menu .gm-title-solo{padding:4px 12px 2px}
+  .scan-gear-menu .gm-reset{appearance:none;border:0;background:none;color:#2563eb;font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 4px;border-radius:4px}
+  .scan-gear-menu .gm-reset:hover{background:#eff6ff;text-decoration:underline}
+  .scan-gear-menu .gm-reset[hidden]{display:none}
+  .scan-gear-menu .gm-sep{height:1px;background:#e2e8f0;margin:6px 0}
+  .scan-gear-menu .gm-item{
+    appearance:none;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;height:auto;
+    margin:0;padding:7px 12px;border:0;border-left:3px solid transparent;border-radius:0;background:transparent;
+    font-size:12.5px;font-weight:600;color:#1e293b;text-align:left;cursor:pointer;white-space:nowrap;
+  }
+  .scan-gear-menu .gm-item:hover{background:#f1f5f9}
+  .scan-gear-menu .gm-label{flex:1}
+  .scan-gear-menu .gm-check{width:14px;flex:0 0 14px;font-weight:900;font-size:13px;color:inherit;text-align:center}
+  .scan-gear-menu .gm-ico{width:14px;flex:0 0 14px;text-align:center;font-size:13px}
+  .scan-gear-menu .gm-cnt{min-width:22px;text-align:center;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#e2e8f0;color:#475569}
+  .scan-gear-menu .gm-warn{border-left-color:#f59e0b}
+  .scan-gear-menu .gm-warn .gm-cnt{background:#fef3c7;color:#92400e}
+  .scan-gear-menu .gm-bad{border-left-color:#dc2626}
+  .scan-gear-menu .gm-bad .gm-cnt{background:#fee2e2;color:#b91c1c}
+  .scan-gear-menu .gm-plain{border-left-color:transparent}
+  .scan-gear-menu .gm-item.is-active{font-weight:800}
+  .scan-gear-menu .gm-warn.is-active{background:#fffbeb;color:#92400e}
+  .scan-gear-menu .gm-bad.is-active{background:#fef2f2;color:#b91c1c}
+  .scan-gear-menu .gm-item.is-active .gm-check::before{content:"✓"}
+  .scan-gear-menu .gm-item.is-zero{color:#94a3b8;font-weight:500;border-left-color:#e2e8f0;cursor:default}
+  .scan-gear-menu .gm-item.is-zero:hover{background:transparent}
+  .scan-gear-menu .gm-item.is-zero .gm-cnt{background:#f1f5f9;color:#94a3b8}
+  .btn-scan-gear{position:relative}
+  .btn-scan-gear.has-filter::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#ea580c;border:2px solid #fff;box-sizing:content-box}
+  html[data-theme="dark"] .scan-gear-menu .gm-title{color:#94a3b8}
+  html[data-theme="dark"] .scan-gear-menu .gm-reset{color:#93c5fd}
+  html[data-theme="dark"] .scan-gear-menu .gm-reset:hover{background:#1e3a5f}
+  html[data-theme="dark"] .scan-gear-menu .gm-sep{background:#334155}
+  html[data-theme="dark"] .scan-gear-menu .gm-item{color:#e2e8f0}
+  html[data-theme="dark"] .scan-gear-menu .gm-item:hover{background:#334155}
+  html[data-theme="dark"] .scan-gear-menu .gm-cnt{background:#334155;color:#cbd5e1}
+  html[data-theme="dark"] .scan-gear-menu .gm-warn .gm-cnt{background:#451a03;color:#fcd34d}
+  html[data-theme="dark"] .scan-gear-menu .gm-bad .gm-cnt{background:#450a0a;color:#fca5a5}
+  html[data-theme="dark"] .scan-gear-menu .gm-warn.is-active{background:#3b2410;color:#fcd34d}
+  html[data-theme="dark"] .scan-gear-menu .gm-bad.is-active{background:#3f1515;color:#fca5a5}
+  html[data-theme="dark"] .scan-gear-menu .gm-item.is-zero{color:#64748b}
+  html[data-theme="dark"] .scan-gear-menu .gm-item.is-zero:hover{background:transparent}
+  html[data-theme="dark"] .scan-gear-menu .gm-item.is-zero .gm-cnt{background:#1e293b;color:#64748b}
+  html[data-theme="dark"] .btn-scan-gear.has-filter::after{border-color:#1e293b}
   /* ===== SCAN DATA > RINGKASAN ===== */
   .scan-ringkasan{padding:12px 14px;overflow:auto;background:#fff}
   .ringkasan-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
@@ -1310,26 +1359,28 @@
           <div class="scan-gear-wrap" id="scanGearWrap">
             <button type="button" class="btn-scan-gear" id="btnScanGear" onclick="toggleScanGearMenu(event)" title="Opsi Scan Data" aria-label="Opsi Scan Data">⚙️</button>
             <div class="scan-gear-menu" id="scanGearMenu" onclick="event.stopPropagation()">
-              <button type="button" class="btn-pen-um-kosong gear-menu-action" id="btnPenAdaUmKosong" onclick="togglePenAdaUmKosong(); closeScanGearMenu();" title="Tampilkan hanya Penjualan yang belum ada di Uang Masuk — prioritas cek manual">
-                ⚠ Penjualan Ada · UM Kosong
+              <div class="gm-head">
+                <span class="gm-title">Tampilkan hanya…</span>
+                <button type="button" class="gm-reset" id="gmReset" onclick="resetGearFilter(); closeScanGearMenu();" hidden>Tampilkan semua</button>
+              </div>
+              <button type="button" class="gm-item gm-warn" id="gmUmKosong" data-key="umKosong" onclick="setGearFilter('umKosong')" title="Faktur Penjualan yang belum ketemu di Uang Masuk. Pakai tombol CASH / TEMPO di toolbar untuk mempersempit.">
+                <span class="gm-check"></span><span class="gm-label">Belum ada Uang Masuk</span><span class="gm-cnt"></span>
               </button>
-              <button type="button" class="btn-pen-um-kosong-tempo gear-menu-action" id="btnPenAdaUmKosongTempo" onclick="togglePenAdaUmKosongTempo(); closeScanGearMenu();" title="Tampilkan hanya Penjualan (Tempo) yang belum ada di Uang Masuk — prioritas cek manual">
-                ⚠ Penjualan Ada (Tempo) · UM Kosong
+              <button type="button" class="gm-item gm-warn" id="gmTitip" data-key="titip" onclick="setGearFilter('titip')" title="Faktur yang di Rekap AR berstatus BAYAR TITIP (baru bayar sebagian, masih ada sisa) — lintas bulan. Butuh data DTH &amp; AR.">
+                <span class="gm-check"></span><span class="gm-label">Bayar Titip</span><span class="gm-cnt"></span>
               </button>
-              <button type="button" class="btn-pen-um-kosong-cash gear-menu-action" id="btnPenAdaUmKosongCash" onclick="togglePenAdaUmKosongCash(); closeScanGearMenu();" title="Tampilkan hanya Penjualan (Cash) yang belum ada di Uang Masuk — prioritas cek manual">
-                ⚠ Penjualan Ada (Cash) · UM Kosong
+              <button type="button" class="gm-item gm-bad" id="gmTanpa" data-key="tanpa" onclick="setGearFilter('tanpa')" title="Faktur Penjualan yang tidak ditemukan di Uang Masuk, DTH, maupun AR. Butuh data DTH &amp; AR.">
+                <span class="gm-check"></span><span class="gm-label">Tidak ada di mana pun</span><span class="gm-cnt"></span>
               </button>
-              <button type="button" class="btn-ar-titip gear-menu-action" id="btnArTitip" onclick="toggleArTitip(); closeScanGearMenu();" title="Kumpulkan semua faktur yang posisinya di Rekap AR = BAYAR TITIP (bayar sebagian, masih ada sisa) — lintas bulan">
-                🟡 AR · Bayar Titip
+              <button type="button" class="gm-item gm-bad" id="gmCuriga" data-key="curiga" onclick="setGearFilter('curiga')" title="Uang Masuk yang cocok No Faktur-nya tapi Customer/Alamat/Sales beda, atau yang dipasangkan otomatis karena No Faktur UM kemungkinan salah ketik.">
+                <span class="gm-check"></span><span class="gm-label">Data UM mencurigakan</span><span class="gm-cnt"></span>
               </button>
-              <button type="button" class="btn-pen-kosong-semua gear-menu-action" id="btnPenKosongSemua" onclick="togglePenKosongSemua(); closeScanGearMenu();" title="Tampilkan hanya Penjualan yang belum ada di UM, DTH, maupun AR — prioritas cek manual">
-                ⚠ Penjualan · Tanpa UM/DTH/AR
-              </button>
-              <button type="button" class="btn-um-mismatch gear-menu-action" id="btnUmMismatch" onclick="toggleUmMismatch(); closeScanGearMenu();" title="Tampilkan hanya faktur yang No.-nya cocok dengan Uang Masuk, tapi Customer/Alamat/Sales berbeda — indikasi salah ketik No Faktur di Uang Masuk">
-                🚩 UM Beda Customer/Alamat/Sales
-              </button>
-              <button type="button" class="gear-menu-action btn-ringkasan-scan" id="btnScanRingkasan" onclick="switchScanSubTab(this,'scan-ringkasan'); closeScanGearMenu();" title="Tampilkan ringkasan hasil Scan Data">📊 Ringkasan</button>
-              <button type="button" class="btn-export-excel gear-menu-action" id="btnExportSumberData" onclick="exportSumberDataExcel(); closeScanGearMenu();">⬇️ Download Excel</button>
+              <div class="gm-sep"></div>
+              <div class="gm-title gm-title-solo">Lihat</div>
+              <button type="button" class="gm-item gm-plain gear-menu-action btn-ringkasan-scan" id="btnScanRingkasan" onclick="switchScanSubTab(this,'scan-ringkasan'); closeScanGearMenu();" title="Tampilkan ringkasan hasil Scan Data"><span class="gm-ico">📊</span><span class="gm-label">Ringkasan</span></button>
+              <div class="gm-sep"></div>
+              <div class="gm-title gm-title-solo">Ekspor</div>
+              <button type="button" class="gm-item gm-plain gear-menu-action" id="btnExportSumberData" onclick="exportSumberDataExcel(); closeScanGearMenu();"><span class="gm-ico">⬇️</span><span class="gm-label">Download Excel</span></button>
             </div>
           </div>
         </div>
@@ -1851,6 +1902,77 @@ document.addEventListener('click',function(e){
   if(wrap && !wrap.contains(e.target)) closeScanFilterMenu();
 });
 
+
+/* ===== MENU GERIGI: 4 filter sederhana (satu aktif sekali waktu) ===== */
+const GEAR_FLAG={umKosong:'penAdaUmKosong',titip:'arTitip',tanpa:'penKosongSemua',curiga:'umCurigaOnly'};
+function gearTypoSet(){
+  const set=new Set();
+  ((scanResults&&scanResults.ada)||[]).forEach(x=>{ if(x.typoFaktur) set.add(normScan(x.faktur)); });
+  return set;
+}
+function gearRowIsCuriga(r,typoSet){ return !!r.umMismatch || typoSet.has(normScan(r.noFaktur)); }
+function gearRowHasPen(r){
+  return r.rowType==='gabungan' || !!(r.noFaktur && (r.nominalFaktur || r.pembayaran || r.customer || r.alamat || r.sales));
+}
+function setGearFilter(key){
+  if(!scanResults) scanResults={};
+  const flag=GEAR_FLAG[key]; if(!flag) return;
+  const turningOn=!scanResults[flag];
+  Object.values(GEAR_FLAG).forEach(f=>{ scanResults[f]=false; });
+  scanResults.penAdaUmKosongTempo=false; scanResults.penAdaUmKosongCash=false; scanResults.umMismatchOnly=false;
+  scanResults[flag]=turningOn;
+  scanPage.sumberData=1;
+  applySumberDataFilters();
+  renderSumberDataTable();
+  closeScanGearMenu();
+}
+function resetGearFilter(){
+  if(!scanResults) scanResults={};
+  Object.values(GEAR_FLAG).forEach(f=>{ scanResults[f]=false; });
+  scanResults.penAdaUmKosongTempo=false; scanResults.penAdaUmKosongCash=false; scanResults.umMismatchOnly=false;
+  scanPage.sumberData=1;
+  applySumberDataFilters();
+  renderSumberDataTable();
+}
+function updateGearMenu(){
+  document.querySelectorAll('#scanGearMenu .gm-item[data-key]').forEach(b=>{ if(!b.dataset.tip) b.dataset.tip=b.title; });
+  const all=(scanResults&&scanResults.sumberDataAll)||[];
+  const bayar=scanBayarQuick?normScan(scanBayarQuick):'';
+  const typoSet=gearTypoSet();
+  const cnt={umKosong:0,titip:0,tanpa:0,curiga:0};
+  const arReady=!!(scanResults&&scanResults.dthLoaded);
+  for(const r of all){
+    const bayarOk=!bayar || normScan(r.pembayaran)===bayar;
+    if(r.ar && getArStatusText(r.ar)==='BAYAR TITIP') cnt.titip++;
+    if(r.rowType!=='gabungan' && !gearRowHasPen(r)) continue;
+    if(bayarOk && !r.um && gearRowHasPen(r)) cnt.umKosong++;
+    if(arReady && gearRowHasPen(r) && !r.um && !r.dth && !r.ar) cnt.tanpa++;
+    if(r.rowType==='gabungan' && gearRowIsCuriga(r,typoSet)) cnt.curiga++;
+  }
+  let anyOn=false;
+  Object.keys(GEAR_FLAG).forEach(key=>{
+    const btn=document.querySelector('#scanGearMenu .gm-item[data-key="'+key+'"]');
+    if(!btn) return;
+    const on=!!(scanResults&&scanResults[GEAR_FLAG[key]]);
+    if(on) anyOn=true;
+    const needAr=(key==='titip'||key==='tanpa')&&!arReady;
+    const n=cnt[key];
+    btn.classList.toggle('is-active',on);
+    btn.classList.toggle('is-zero',!on&&(needAr||n===0));
+    btn.disabled=!on&&(needAr||n===0);
+    btn.querySelector('.gm-cnt').textContent=needAr?'–':n.toLocaleString('id-ID');
+    btn.title=needAr?'Klik tombol “+ DTH & AR” dulu supaya filter ini bisa dipakai.':(btn.dataset.tip||btn.title);
+  });
+  const rs=document.getElementById('gmReset'); if(rs) rs.hidden=!anyOn;
+  const g=document.getElementById('btnScanGear'); if(g) g.classList.toggle('has-filter',anyOn);
+  // Filter Bulan UM tidak relevan saat "Belum ada UM"/"Tidak ada di mana pun" aktif
+  const umBtn=document.getElementById('fltBulanUMBtn')||document.getElementById('fltBulanUmBtn');
+  if(umBtn){
+    const dis=!!(scanResults&&(scanResults.penAdaUmKosong||scanResults.penKosongSemua));
+    umBtn.disabled=dis;
+    umBtn.title=dis?'Nonaktif saat filter “Belum ada Uang Masuk / Tidak ada di mana pun” aktif':'';
+  }
+}
 function toggleScanGearMenu(ev){
   if(ev){ ev.preventDefault(); ev.stopPropagation(); }
   const btn = document.getElementById('btnScanGear');
@@ -2548,6 +2670,7 @@ function resetScanFilters(){
     scanResults.arTitip = false;
     scanResults.penKosongSemua = false;
     scanResults.umMismatchOnly = false;
+    scanResults.umCurigaOnly = false;
   }
   const btnPuk = document.getElementById('btnPenAdaUmKosong');
   if(btnPuk){ btnPuk.classList.remove('active'); btnPuk.innerHTML = '⚠ Penjualan Ada · UM Kosong'; }
@@ -3903,7 +4026,7 @@ function populateSumberDataList(){
  */
 function applySumberDataFilters(){
   const all = scanResults.sumberDataAll || [];
-  if(!all.length){ scanResults.sumberData = []; updatePenAdaUmKosongBtn(0); updatePenAdaUmKosongTempoBtn(0); updatePenAdaUmKosongCashBtn(0); updateArTitipBtn(0); updatePenKosongSemuaBtn(0); updateUmMismatchBtn(0); return; }
+  if(!all.length){ scanResults.sumberData = []; try{updateGearMenu();}catch(e){} updatePenAdaUmKosongBtn(0); updatePenAdaUmKosongTempoBtn(0); updatePenAdaUmKosongCashBtn(0); updateArTitipBtn(0); updatePenKosongSemuaBtn(0); updateUmMismatchBtn(0); return; }
 
   const fBulanPen=[...(document.getElementById('fltBulanPenj')||{}).selectedOptions||[]].map(o=>o.value).filter(Boolean);
   const fBayar=scanBayarQuick||'';
@@ -3922,6 +4045,7 @@ function applySumberDataFilters(){
   const onlyArTitip = !!(scanResults && scanResults.arTitip);
   const onlyPenKosongSemua = !!(scanResults && scanResults.penKosongSemua);
   const onlyUmMismatch = !!(scanResults && scanResults.umMismatchOnly);
+  const onlyUmCuriga = !!(scanResults && scanResults.umCurigaOnly);
 
   let out = all;
 
@@ -4006,7 +4130,12 @@ function applySumberDataFilters(){
   if(onlyUmMismatch){
     out = out.filter(r => !!r.umMismatch);
   }
-  if(fBulanUM.length && !onlyPenAdaUmKosong && !onlyPenAdaUmKosongTempo && !onlyPenAdaUmKosongCash && !onlyArTitip && !onlyPenKosongSemua){
+  // Tombol gerigi: Data UM mencurigakan = UM beda identitas + No Faktur UM salah ketik (dipasangkan otomatis)
+  if(onlyUmCuriga){
+    const _typoSet = gearTypoSet();
+    out = out.filter(r => r.rowType==='gabungan' && gearRowIsCuriga(r,_typoSet));
+  }
+  if(fBulanUM.length && !onlyPenAdaUmKosong && !onlyPenAdaUmKosongTempo && !onlyPenAdaUmKosongCash && !onlyArTitip && !onlyPenKosongSemua && !onlyUmCuriga){
     const set = new Set(fBulanUM);
     // Saat mencari (No Faktur/Toko/Sales), faktur yang BELUM punya UM sama sekali tetap ditampilkan
     // supaya hasil pencarian tidak hilang hanya karena filter Bulan UM.
@@ -4030,6 +4159,7 @@ function applySumberDataFilters(){
   updateArTitipBtn(out.length);
   updatePenKosongSemuaBtn(out.length);
   updateUmMismatchBtn(out.length);
+  updateGearMenu();
 }
 
 /** Toggle filter khusus: hanya baris Penjualan Ada + UM Kosong (prioritas cek manual). */
