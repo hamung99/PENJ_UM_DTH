@@ -451,11 +451,6 @@
   .scan-gear-menu .gm-warn .gm-cnt{background:#fef3c7;color:#92400e}
   .scan-gear-menu .gm-bad{border-left-color:#dc2626}
   .scan-gear-menu .gm-bad .gm-cnt{background:#fee2e2;color:#b91c1c}
-  .scan-gear-menu .gm-ok{border-left-color:#16a34a}
-  .scan-gear-menu .gm-ok .gm-cnt{background:#dcfce7;color:#166534}
-  .scan-gear-menu .gm-ok.is-active{background:#f0fdf4;color:#166534}
-  html[data-theme="dark"] .scan-gear-menu .gm-ok .gm-cnt{background:#14532d;color:#86efac}
-  html[data-theme="dark"] .scan-gear-menu .gm-ok.is-active{background:#052e16;color:#86efac}
   .scan-gear-menu .gm-plain{border-left-color:transparent}
   .scan-gear-menu .gm-item.is-active{font-weight:800}
   .scan-gear-menu .gm-warn.is-active{background:#fffbeb;color:#92400e}
@@ -1378,14 +1373,8 @@
               <button type="button" class="gm-item gm-warn" id="gmUmKosong" data-key="umKosong" onclick="setGearFilter('umKosong')" title="Faktur Penjualan yang belum ketemu di Uang Masuk. Pakai tombol CASH / TEMPO di toolbar untuk mempersempit.">
                 <span class="gm-check"></span><span class="gm-label">Belum ada Uang Masuk</span><span class="gm-cnt"></span>
               </button>
-              <button type="button" class="gm-item gm-warn" id="gmTitip" data-key="titip" onclick="setGearFilter('titip')" title="Ada Uang Masuk berlabel TITIP saja (belum LUNAS). Baru bayar sebagian — masih ada sisa, perlu ditagih lagi.">
-                <span class="gm-check"></span><span class="gm-label">Ada Titip</span><span class="gm-cnt"></span>
-              </button>
-              <button type="button" class="gm-item gm-warn" id="gmTitipLunas" data-key="titipLunas" onclick="setGearFilter('titipLunas')" title="Ada Uang Masuk yang memuat label TITIP dan LUNAS sekaligus (sering karena 2+ baris UM: sebagian titip, sebagian sudah lunas).">
-                <span class="gm-check"></span><span class="gm-label">Ada Titip + Lunas</span><span class="gm-cnt"></span>
-              </button>
-              <button type="button" class="gm-item gm-ok" id="gmLunas" data-key="lunas" onclick="setGearFilter('lunas')" title="Ada Uang Masuk berlabel LUNAS saja (tanpa TITIP). Sudah lunas penuh menurut KET UM.">
-                <span class="gm-check"></span><span class="gm-label">Ada Lunas</span><span class="gm-cnt"></span>
+              <button type="button" class="gm-item gm-warn" id="gmTitip" data-key="titip" onclick="setGearFilter('titip')" title="Faktur yang Uang Masuknya berlabel TITIP di kolom KET (baru bayar sebagian, masih ada sisa), atau berstatus BAYAR TITIP di Rekap AR.">
+                <span class="gm-check"></span><span class="gm-label">Bayar Titip</span><span class="gm-cnt"></span>
               </button>
               <button type="button" class="gm-item gm-bad" id="gmTanpa" data-key="tanpa" onclick="setGearFilter('tanpa')" title="Faktur Penjualan yang tidak ditemukan di Uang Masuk, DTH, maupun AR. Butuh data DTH &amp; AR.">
                 <span class="gm-check"></span><span class="gm-label">Tidak ada di mana pun</span><span class="gm-cnt"></span>
@@ -1926,39 +1915,16 @@ document.addEventListener('click',function(e){
 
 
 /* ===== MENU GERIGI: 4 filter sederhana (satu aktif sekali waktu) ===== */
-const GEAR_FLAG={umKosong:'penAdaUmKosong',titip:'arTitip',titipLunas:'umTitipLunas',lunas:'umAdaLunas',tanpa:'penKosongSemua',curiga:'umCurigaOnly'};
+const GEAR_FLAG={umKosong:'penAdaUmKosong',titip:'arTitip',tanpa:'penKosongSemua',curiga:'umCurigaOnly'};
 function gearTypoSet(){
   const set=new Set();
   ((scanResults&&scanResults.ada)||[]).forEach(x=>{ if(x.typoFaktur) set.add(normScan(x.faktur)); });
   return set;
 }
-/** Kumpulan kind label KET UM: titip / lunas / tf / lain. */
-function gearUmKetKinds(r){
-  const set=new Set();
-  if(r && r.um && r.um.ket){
-    umKetLabels(r.um.ket).forEach(function(l){ if(l && l.kind) set.add(l.kind); });
-  }
-  return set;
-}
-/** Ada Titip SAJA = ada label TITIP di KET UM dan TIDAK ada LUNAS (belum lunas penuh, perlu ditagih lagi).
- *  Fallback: status AR = BAYAR TITIP bila UM tidak bertanda LUNAS. */
+/** Bayar Titip = baris Uang Masuk berlabel TITIP di kolom KET (baru bayar sebagian), atau status AR = BAYAR TITIP. */
 function gearRowIsTitip(r){
-  const k=gearUmKetKinds(r);
-  if(k.has('titip') && !k.has('lunas')) return true;
-  if(!k.has('lunas') && r.ar && getArStatusText(r.ar)==='BAYAR TITIP') return true;
-  return false;
-}
-/** Ada Titip + Lunas = KET UM memuat TITIP dan LUNAS sekaligus (sering 2+ baris UM). */
-function gearRowIsTitipLunas(r){
-  const k=gearUmKetKinds(r);
-  return k.has('titip') && k.has('lunas');
-}
-/** Ada Lunas SAJA = ada label LUNAS di KET UM tanpa TITIP (atau AR SUDAH LUNAS tanpa TITIP di UM). */
-function gearRowIsLunas(r){
-  const k=gearUmKetKinds(r);
-  if(k.has('lunas') && !k.has('titip')) return true;
-  if(!k.has('titip') && !k.has('lunas') && r.ar && getArStatusText(r.ar)==='SUDAH LUNAS') return true;
-  return false;
+  if(r.um && r.um.ket && umKetLabels(r.um.ket).some(l=>l.kind==='titip')) return true;
+  return !!(r.ar && getArStatusText(r.ar)==='BAYAR TITIP');
 }
 function gearRowIsCuriga(r,typoSet){ return !!r.umMismatch || typoSet.has(normScan(r.noFaktur)); }
 function gearRowHasPen(r){
@@ -1995,13 +1961,11 @@ function updateGearMenu(){
   const all=(scanResults&&scanResults.sumberDataAll)||[];
   const bayar=scanBayarQuick?normScan(scanBayarQuick):'';
   const typoSet=gearTypoSet();
-  const cnt={umKosong:0,titip:0,titipLunas:0,lunas:0,tanpa:0,curiga:0};
+  const cnt={umKosong:0,titip:0,tanpa:0,curiga:0};
   const arReady=!!(scanResults&&scanResults.dthLoaded);
   for(const r of all){
     const bayarOk=!bayar || normScan(r.pembayaran)===bayar;
     if(bayarOk && r.rowType==='gabungan' && gearRowIsTitip(r)) cnt.titip++;
-    if(bayarOk && r.rowType==='gabungan' && gearRowIsTitipLunas(r)) cnt.titipLunas++;
-    if(bayarOk && r.rowType==='gabungan' && gearRowIsLunas(r)) cnt.lunas++;
     if(r.rowType!=='gabungan' && !gearRowHasPen(r)) continue;
     if(bayarOk && !r.um && gearRowHasPen(r)) cnt.umKosong++;
     if(arReady && gearRowHasPen(r) && !r.um && !r.dth && !r.ar) cnt.tanpa++;
@@ -4102,8 +4066,6 @@ function applySumberDataFilters(){
   const onlyPenAdaUmKosongTempo = !!(scanResults && scanResults.penAdaUmKosongTempo);
   const onlyPenAdaUmKosongCash = !!(scanResults && scanResults.penAdaUmKosongCash);
   const onlyArTitip = !!(scanResults && scanResults.arTitip);
-  const onlyUmTitipLunas = !!(scanResults && scanResults.umTitipLunas);
-  const onlyUmAdaLunas = !!(scanResults && scanResults.umAdaLunas);
   const onlyPenKosongSemua = !!(scanResults && scanResults.penKosongSemua);
   const onlyUmMismatch = !!(scanResults && scanResults.umMismatchOnly);
   const onlyUmCuriga = !!(scanResults && scanResults.umCurigaOnly);
@@ -4177,14 +4139,6 @@ function applySumberDataFilters(){
   // Lintas bulan: AR tidak dibatasi bulan scan, jadi filter Bulan/Bayar/Produk dilewati (lihat onlyArTitip di atas).
   if(onlyArTitip){
     out = out.filter(r => r.rowType==='gabungan' && gearRowIsTitip(r));
-  }
-  // Tombol gerigi: Ada Titip + Lunas (KET memuat keduanya)
-  if(onlyUmTitipLunas){
-    out = out.filter(r => r.rowType==='gabungan' && gearRowIsTitipLunas(r));
-  }
-  // Tombol gerigi: Ada Lunas saja (tanpa TITIP)
-  if(onlyUmAdaLunas){
-    out = out.filter(r => r.rowType==='gabungan' && gearRowIsLunas(r));
   }
   // Tombol khusus: Penjualan · Tanpa UM / DTH / AR (paling ketat)
   // = ada di Penjualan, belum muncul di ketiga sumber lain.
@@ -4609,25 +4563,159 @@ function renderSumberDataTable(){
 function exportSumberDataExcel(){
   const data=scanResults.sumberData||[];
   if(!data.length){alert('Tidak ada data untuk di-export. Klik SCAN DATA terlebih dahulu.');return;}
-  const wsData=[['NO','TGL-PEN','NO.FAKTUR','SALES','NOM.FAK','PEMBAYARAN','PRODUK','CUSTOMER','ALAMAT','TGL-UM','NO.FAKTUR-UM','SALES-UM','TAGIHAN-UM','NOM-UM','KET-UM','CEK UM (Customer/Alamat/Sales)','TGL-DTH','KET-DTH','TGL-AR','KET-AR']];
-  data.forEach((row,i)=>{
+  if(typeof XLSX==='undefined'){
+    alert('Library Excel belum termuat (cek koneksi internet), coba reload halaman.');
+    return;
+  }
+
+  /* Judul filter aktif (untuk header sheet & nama file) */
+  let filterLabel='Semua data';
+  let fileTag='Semua';
+  if(scanResults){
+    if(scanResults.umTitipLunas){ filterLabel='Ada Titip + Lunas'; fileTag='Ada_Titip_Lunas'; }
+    else if(scanResults.arTitip){ filterLabel='Ada Titip (belum Lunas — perlu ditagih)'; fileTag='Ada_Titip'; }
+    else if(scanResults.umAdaLunas){ filterLabel='Ada Lunas'; fileTag='Ada_Lunas'; }
+    else if(scanResults.penAdaUmKosong){ filterLabel='Belum ada Uang Masuk'; fileTag='Belum_Ada_UM'; }
+    else if(scanResults.umCurigaOnly){ filterLabel='Data UM mencurigakan'; fileTag='UM_Mencurigakan'; }
+    else if(scanResults.penKosongSemua){ filterLabel='Tidak ada di mana pun'; fileTag='Tidak_Ada_Dimanapun'; }
+  }
+  const bayarQ=typeof scanBayarQuick!=='undefined' && scanBayarQuick ? String(scanBayarQuick) : '';
+  if(bayarQ) filterLabel += ' · Bayar '+bayarQ;
+
+  const now=new Date();
+  const tglCetak=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
+  const stamp=now.toISOString().slice(0,10);
+
+  const headers=[
+    'NO','TGL PEN','NO FAKTUR','SALES','NOM FAKTUR','PEMBAYARAN','PRODUK',
+    'CUSTOMER','ALAMAT','TGL UM','NO FAKTUR UM','SALES UM','TAGIHAN UM',
+    'NOM UM','KET UM','CEK UM','TGL DTH','KET DTH','TGL AR','KET AR'
+  ];
+
+  const toNum=function(v){
+    if(v===null||v===undefined||v==='') return null;
+    if(typeof v==='number' && isFinite(v)) return v;
+    const s=String(v).trim();
+    if(!s) return null;
+    return scanNum(s);
+  };
+
+  const rows=data.map(function(row,i){
     const mm=row.umMismatch;
     let cek='';
     if(mm){
-      cek = (mm.severity==='high' ? 'BEDA TOKO? ' : 'MIRIP TAPI BEDA ')
-        + '— UM: '+(mm.um.customer||'-')+' / '+(mm.um.alamat||'-')+' / '+(mm.um.sales||'-')
-        + (mm.suggestion ? (' | Kemungkinan No.Faktur benar: '+mm.suggestion.faktur+' ('+Math.round(mm.suggestion.score*100)+'%)') : '');
+      cek=(mm.severity==='high'?'BEDA TOKO? ':'MIRIP TAPI BEDA ')
+        +'— UM: '+(mm.um.customer||'-')+' / '+(mm.um.alamat||'-')+' / '+(mm.um.sales||'-')
+        +(mm.suggestion?(' | Kemungkinan No.Faktur benar: '+mm.suggestion.faktur+' ('+Math.round(mm.suggestion.score*100)+'%)'):'');
     }
-    wsData.push([i+1,(row.penExt?row.penExt.tanggal:row.tanggal)?formatScanDate(row.penExt?row.penExt.tanggal:row.tanggal):'',row.noFaktur||'',row.sales||'',row.nominalFaktur||(row.penExt?row.penExt.nominal:''),row.pembayaran||(row.penExt?row.penExt.pembayaran:''),produkLabelFromKat(row.produkKategori),row.customer||'',row.alamat||'',row.um?formatScanDate(row.um.tanggal):'',row.um&&row.um.faktur?row.um.faktur:'',row.um&&row.um.sales?row.um.sales:'',row.um&&row.um.tagihan?row.um.tagihan:'',row.um?row.um.nominal:'',row.um?(umKetLabels(row.um.ket).map(l=>l.text).join(' / ')+(row.um.keterangan?' | '+row.um.keterangan:'')):'',cek,row.dth?formatScanDate(row.dth.tanggal):'',row.dth?row.dth.keterangan:'',row.ar?formatScanDate(row.ar.tanggal):'',row.ar?getArStatusText(row.ar):'']);
+    const tglPen=(row.penExt?row.penExt.tanggal:row.tanggal);
+    const nomFak=row.nominalFaktur!=null?row.nominalFaktur:(row.penExt?row.penExt.nominal:null);
+    const bayar=row.pembayaran||(row.penExt?row.penExt.pembayaran:'')||'';
+    const ketUm=row.um
+      ?(umKetLabels(row.um.ket).map(function(l){return l.text;}).join(' / ')+(row.um.keterangan?' | '+row.um.keterangan:''))
+      :'';
+    return [
+      i+1,
+      tglPen?formatScanDate(tglPen):'',
+      row.noFaktur||'',
+      row.sales||'',
+      toNum(nomFak),
+      bayar,
+      produkLabelFromKat(row.produkKategori),
+      row.customer||'',
+      row.alamat||'',
+      row.um?formatScanDate(row.um.tanggal):'',
+      (row.um&&row.um.faktur)?row.um.faktur:'',
+      (row.um&&row.um.sales)?row.um.sales:'',
+      toNum(row.um&&row.um.tagihan),
+      toNum(row.um&&row.um.nominal),
+      ketUm,
+      cek,
+      row.dth?formatScanDate(row.dth.tanggal):'',
+      row.dth?(row.dth.keterangan||''):'',
+      row.ar?formatScanDate(row.ar.tanggal):'',
+      row.ar?getArStatusText(row.ar):''
+    ];
   });
-  const ws=XLSX.utils.aoa_to_sheet(wsData),wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Sumber Data'); let _fn='Sumber_Data_';
-  if(scanResults&&scanResults.umTitipLunas) _fn='Sumber_Data_Ada_Titip_Lunas_';
-  else if(scanResults&&scanResults.arTitip) _fn='Sumber_Data_Ada_Titip_';
-  else if(scanResults&&scanResults.umAdaLunas) _fn='Sumber_Data_Ada_Lunas_';
-  else if(scanResults&&scanResults.penAdaUmKosong) _fn='Sumber_Data_Belum_Ada_UM_';
-  else if(scanResults&&scanResults.umCurigaOnly) _fn='Sumber_Data_UM_Mencurigakan_';
-  else if(scanResults&&scanResults.penKosongSemua) _fn='Sumber_Data_Tidak_Ada_Dimanapun_';
-  XLSX.writeFile(wb,_fn+new Date().toISOString().split('T')[0]+'.xlsx');
+
+  /* Baris 1 = judul laporan, baris 2 = info, baris 3 = header kolom, baris 4+ = data */
+  const title='REKAP SUMBER DATA — '+filterLabel;
+  const info='Dicetak: '+tglCetak+'  |  Jumlah: '+data.length.toLocaleString('id-ID')+' baris  |  Filter aktif: '+filterLabel;
+  const wsData=[[title], [info], headers].concat(rows);
+  const ws=XLSX.utils.aoa_to_sheet(wsData);
+
+  /* Merge judul & info full width */
+  const lastCol=headers.length-1;
+  ws['!merges']=(ws['!merges']||[]).concat([
+    {s:{r:0,c:0}, e:{r:0,c:lastCol}},
+    {s:{r:1,c:0}, e:{r:1,c:lastCol}}
+  ]);
+
+  /* Lebar kolom proporsional — header tidak terpotong */
+  ws['!cols']=[
+    {wch:5},   /* NO */
+    {wch:10},  /* TGL PEN */
+    {wch:15},  /* NO FAKTUR */
+    {wch:10},  /* SALES */
+    {wch:13},  /* NOM FAKTUR */
+    {wch:12},  /* PEMBAYARAN */
+    {wch:9},   /* PRODUK */
+    {wch:20},  /* CUSTOMER */
+    {wch:18},  /* ALAMAT */
+    {wch:10},  /* TGL UM */
+    {wch:15},  /* NO FAKTUR UM */
+    {wch:10},  /* SALES UM */
+    {wch:13},  /* TAGIHAN UM */
+    {wch:13},  /* NOM UM */
+    {wch:18},  /* KET UM */
+    {wch:28},  /* CEK UM */
+    {wch:10},  /* TGL DTH */
+    {wch:18},  /* KET DTH */
+    {wch:10},  /* TGL AR */
+    {wch:16}   /* KET AR */
+  ];
+
+  ws['!rows']=[{hpt:24},{hpt:18},{hpt:22}];
+
+  /* Freeze di bawah header kolom (baris ke-3 → freeze 3 baris) */
+  ws['!views']=[{state:'frozen', ySplit:3, topLeftCell:'A4', activePane:'bottomLeft'}];
+
+  /* AutoFilter mulai dari baris header kolom */
+  const lastDataRow=2+data.length; /* 0-index: title=0, info=1, header=2, data ends at 2+n */
+  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:2,c:0},e:{r:lastDataRow,c:lastCol}})};
+
+  /* Format angka ribuan: NOM FAKTUR(4), TAGIHAN UM(12), NOM UM(13) — baris data mulai r=3 */
+  const moneyCols={4:1,12:1,13:1};
+  for(let r=3;r<=lastDataRow;r++){
+    Object.keys(moneyCols).forEach(function(cStr){
+      const c=+cStr;
+      const addr=XLSX.utils.encode_cell({r:r,c:c});
+      const cell=ws[addr];
+      if(!cell) return;
+      if(cell.v===null||cell.v===undefined||cell.v===''){ cell.t='s'; cell.v=''; return; }
+      const num=typeof cell.v==='number'?cell.v:Number(cell.v);
+      if(isFinite(num)){ cell.t='n'; cell.v=num; cell.z='#,##0'; }
+    });
+  }
+
+  /* Page setup: landscape A4, fit width 1 halaman */
+  ws['!pageSetup']={
+    orientation:'landscape',
+    fitToPage:true,
+    fitToWidth:1,
+    fitToHeight:0,
+    paperSize:9,
+    horizontalCentered:true
+  };
+  ws['!margins']={left:0.25,right:0.25,top:0.4,bottom:0.4,header:0.2,footer:0.2};
+  ws['!printHeader']=title;
+
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Sumber Data');
+  XLSX.writeFile(wb,'Sumber_Data_'+fileTag+'_'+stamp+'.xlsx');
+  if(typeof showToast==='function'){
+    showToast('Excel "'+filterLabel+'" diunduh ('+data.length.toLocaleString('id-ID')+' baris) — siap print.');
+  }
 }
 
 function formatScanDate(v){
