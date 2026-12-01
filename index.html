@@ -651,6 +651,18 @@
   .scan-table-multi col.c-dth-ket{width:120px}
   .scan-table-multi col.c-ar-tgl{width:58px}
   .scan-table-multi col.c-ar-ket{width:280px}
+  /* Mode ringan (SCAN DATA saja): kolom DTH & Rekap AR disembunyikan sampai tombol "+ DTH & AR" diklik */
+  .scan-table-multi.no-dthar{min-width:0}
+  .scan-table-multi.no-dthar .h-dth,
+  .scan-table-multi.no-dthar .h-ar,
+  .scan-table-multi.no-dthar td.dth-tgl,
+  .scan-table-multi.no-dthar td.dth-ket,
+  .scan-table-multi.no-dthar td.ar-tgl,
+  .scan-table-multi.no-dthar td.ar-ket,
+  .scan-table-multi.no-dthar col.c-dth-tgl,
+  .scan-table-multi.no-dthar col.c-dth-ket,
+  .scan-table-multi.no-dthar col.c-ar-tgl,
+  .scan-table-multi.no-dthar col.c-ar-ket{display:none}
 
   /* Header grup (baris 1: colspan) rata tengah — sticky 2 baris:
      baris 1 sticky top:0, baris 2 sticky di bawahnya (top = tinggi baris 1). */
@@ -4143,7 +4155,7 @@ function renderSumberDataTable(){
     container.innerHTML='<div class="scan-empty">'
       + '<div style="font-size:22px;line-height:1;margin-bottom:8px" aria-hidden="true">🗂️</div>'
       + (belumScan
-          ? 'Belum ada data <b>Sumber Data</b>.<br>Tekan tombol <b>SCAN DATA</b> di atas untuk membaca 4 sumber:<br>Penjualan, Uang Masuk, DTH &amp; Rekap AR.'
+          ? 'Belum ada data <b>Sumber Data</b>.<br>Tekan tombol <b>SCAN DATA</b> untuk membaca Penjualan &amp; Uang Masuk.<br>Klik <b>+ DTH &amp; AR</b> setelahnya bila perlu menambah DTH &amp; Rekap AR.'
           : 'Hasil scan kosong untuk filter yang aktif.<br>Ubah filter (Bulan / Sales / Cari) atau tekan <b>SCAN DATA</b> lagi.')
       + '<div style="margin-top:14px">'
       + '<button type="button" class="btn-scan-now" onclick="scanDataRun()">▶ Scan Data Sekarang</button>'
@@ -4154,7 +4166,7 @@ function renderSumberDataTable(){
   const {rows:data}=pageSlice(allData,'sumberData');
   const esc=v=>escScan(v==null?'':String(v));
   const badge=(text,kind)=>text?'<span class="sd-badge sd-'+kind+'">'+esc(text)+'</span>':'';
-  let html='<table class="scan-table-multi"><colgroup><col class="c-no"><col class="c-tgl"><col class="c-faktur"><col class="c-sales"><col class="c-nom"><col class="c-bayar"><col class="c-cust"><col class="c-alamat"><col class="c-um-tgl"><col class="c-um-nom"><col class="c-um-ket"><col class="c-dth-tgl"><col class="c-dth-ket"><col class="c-ar-tgl"><col class="c-ar-ket"></colgroup><thead><tr><th colspan="8" class="h-pen">📋 REKAP PENJUALAN</th><th colspan="3" class="h-um">💰 UANG MASUK</th><th colspan="2" class="h-dth">📦 DTH</th><th colspan="2" class="h-ar">🗂️ REKAP AR</th></tr><tr><th class="h-pen">NO</th><th class="h-pen">TGL FAKTUR</th><th class="h-pen">NO FAKTUR</th><th class="h-pen">SALES</th><th class="h-pen num">NOMINAL</th><th class="h-pen">JENIS BAYAR</th><th class="h-pen">CUSTOMER</th><th class="h-pen">ALAMAT</th><th class="h-um border-sep">TGL UM</th><th class="h-um num">NOMINAL UM</th><th class="h-um">KETERANGAN UM</th><th class="h-dth border-sep">TGL DTH</th><th class="h-dth">KETERANGAN DTH</th><th class="h-ar border-sep">TGL AR</th><th class="h-ar">KETERANGAN AR</th></tr></thead><tbody>';
+  let html='<table class="scan-table-multi'+(scanIncludeDthAr?'':' no-dthar')+'"><colgroup><col class="c-no"><col class="c-tgl"><col class="c-faktur"><col class="c-sales"><col class="c-nom"><col class="c-bayar"><col class="c-cust"><col class="c-alamat"><col class="c-um-tgl"><col class="c-um-nom"><col class="c-um-ket"><col class="c-dth-tgl"><col class="c-dth-ket"><col class="c-ar-tgl"><col class="c-ar-ket"></colgroup><thead><tr><th colspan="8" class="h-pen">📋 REKAP PENJUALAN</th><th colspan="3" class="h-um">💰 UANG MASUK</th><th colspan="2" class="h-dth">📦 DTH</th><th colspan="2" class="h-ar">🗂️ REKAP AR</th></tr><tr><th class="h-pen">NO</th><th class="h-pen">TGL FAKTUR</th><th class="h-pen">NO FAKTUR</th><th class="h-pen">SALES</th><th class="h-pen num">NOMINAL</th><th class="h-pen">JENIS BAYAR</th><th class="h-pen">CUSTOMER</th><th class="h-pen">ALAMAT</th><th class="h-um border-sep">TGL UM</th><th class="h-um num">NOMINAL UM</th><th class="h-um">KETERANGAN UM</th><th class="h-dth border-sep">TGL DTH</th><th class="h-dth">KETERANGAN DTH</th><th class="h-ar border-sep">TGL AR</th><th class="h-ar">KETERANGAN AR</th></tr></thead><tbody>';
   const pageStart=((scanPage.sumberData||1)-1)*(scanPageSize||SCAN_PAGE_SIZE_DEFAULT);
   let no=pageStart+1;
   data.forEach((row,rowIdx)=>{
