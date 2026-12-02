@@ -299,8 +299,8 @@
 
 <main>
   <div class="cards" id="cards" style="display:none">
-    <div class="card blue"><div class="label">Piutang Tempo</div><div class="value" id="sumPiutang">Rp 0</div></div>
-    <div class="card green"><div class="label">Cash Dropping</div><div class="value" id="sumCash">Rp 0</div></div>
+    <div class="card blue"><div class="label" id="lblPiutang">Piutang Tempo</div><div class="value" id="sumPiutang">Rp 0</div></div>
+    <div class="card green"><div class="label" id="lblCash">Cash Dropping</div><div class="value" id="sumCash">Rp 0</div></div>
     <div class="card orange"><div class="label">Grand Total</div><div class="value" id="sumGrand">Rp 0</div></div>
     <div class="card"><div class="label">Total Transaksi</div><div class="value" id="sumTrx">0</div></div>
   </div>
@@ -309,6 +309,7 @@
     <button data-tab="detail" class="active">Data Detail</button>
     <button data-tab="harian">Rekap Harian</button>
     <button data-tab="tanggal">Rekap per Tanggal</button>
+    <button data-tab="bulanan">Rekap Bulanan</button>
     <button data-tab="sales">Rekap Sales</button>
     <button data-tab="minyak">Rekap Minyak &amp; Rupa2</button>
     <button type="button" id="btnExportUmFilter" onclick="exportActiveUmExcel()" title="Unduh Excel tab aktif sesuai filter" style="padding:4px 12px;border:1px solid #15803d;background:#16a34a;color:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;margin-left:4px">⬇️ Excel</button>
@@ -1169,6 +1170,13 @@ function exportActiveUmExcel(){
       'Rupa2 Cash': r.Rupa2_Cash, 'Rupa2 Transfer': r.Rupa2_Transfer,
       'TOTAL MINYAK': r.Total_Minyak, 'TOTAL RUPA RUPA': r.Total_Rupa2, 'TOTAL HARIAN': r.Total_Harian
     }));
+  } else if(activeTab === 'bulanan'){
+    sheetName = 'Rekap_Bulanan';
+    data = rekapBulanan().map(r => ({
+      'Bulan': bulanNama(r.Bulan) || r.Bulan,
+      'Piutang Tempo': r.Piutang, 'Cash Dropping': r.Dropping, 'Total': r.Total,
+      'Trx Piutang': r.Trx_Piutang, 'Trx Dropping': r.Trx_Dropping
+    }));
   } else if(activeTab === 'minyak'){
     sheetName = 'Rekap_Minyak_Rupa2';
     data = rekapMinyak();
@@ -1217,6 +1225,18 @@ function rekapTanggal(){
     };
   }).sort((a,b) => a.Tanggal_Laporan.localeCompare(b.Tanggal_Laporan)); // urut tanggal naik, mudah dicek
 }
+/** Rekap per bulan: total Piutang Tempo vs Cash Dropping (semua bulan, tidak terpengaruh filter bulan/tanggal) */
+function rekapBulanan(){
+  const map = {};
+  records.forEach(r => {
+    const m = r.bulan || (r.Tanggal_Laporan||'').slice(0,7) || '(kosong)';
+    if(!map[m]) map[m] = {Bulan:m, Piutang:0, Dropping:0, Trx_Piutang:0, Trx_Dropping:0};
+    const o = map[m];
+    if(r.Jenis === 'PIUTANG TEMPO'){ o.Piutang += r.Total||0; o.Trx_Piutang++; }
+    else if(r.Jenis === 'CASH DROPPING'){ o.Dropping += r.Total||0; o.Trx_Dropping++; }
+  });
+  return Object.keys(map).sort().reverse().map(k => ({...map[k], Total: map[k].Piutang + map[k].Dropping}));
+}
 function rekapSales(){
   const map = groupSum('Sales');
   return Object.keys(map)
@@ -1263,6 +1283,9 @@ function renderAll(){
   const frec = filteredRecords();
   const piu = frec.filter(r => r.Jenis==='PIUTANG TEMPO').reduce((a,r)=>a+r.Total,0);
   const cash = frec.filter(r => r.Jenis==='CASH DROPPING').reduce((a,r)=>a+r.Total,0);
+  const _periode = filterDate ? tglId(filterDate) : (filterMonth ? bulanNama(filterMonth) : 'Semua Bulan');
+  document.getElementById('lblPiutang').textContent = 'Piutang Tempo · ' + _periode;
+  document.getElementById('lblCash').textContent = 'Cash Dropping · ' + _periode;
   document.getElementById('sumPiutang').textContent = rupiah(piu);
   document.getElementById('sumCash').textContent = rupiah(cash);
   document.getElementById('sumGrand').textContent = rupiah(piu+cash);
@@ -1352,6 +1375,24 @@ function renderTable(){
     document.getElementById('pageLabel').textContent = currentPage + ' / ' + totalPages;
     document.getElementById('btnPrev').disabled = currentPage <= 1;
     document.getElementById('btnNext').disabled = currentPage >= totalPages;
+  }
+  else if(activeTab === 'bulanan'){
+    pager.style.display = 'none';
+    title = 'Rekap Bulanan';
+    const data = rekapBulanan();
+    const tot = data.reduce((a,r)=>({P:a.P+r.Piutang, D:a.D+r.Dropping, T:a.T+r.Total, tp:a.tp+r.Trx_Piutang, td:a.td+r.Trx_Dropping}), {P:0,D:0,T:0,tp:0,td:0});
+    html = `<table><thead><tr>
+      <th>Bulan</th><th class="num">Piutang Tempo</th><th class="num">Cash Dropping</th>
+      <th class="num col-total">Total</th><th class="num">Trx Piutang</th><th class="num">Trx Dropping</th>
+      </tr></thead><tbody>` +
+      data.map(r => `<tr${r.Bulan===filterMonth?' style="font-weight:700;background:rgba(250,204,21,.18)"':''}>
+        <td>${esc(bulanNama(r.Bulan) || r.Bulan)}</td>
+        <td class="num">${nz(r.Piutang)}</td><td class="num">${nz(r.Dropping)}</td>
+        <td class="num col-total"><b>${nz(r.Total)}</b></td>
+        <td class="num">${r.Trx_Piutang.toLocaleString('id-ID')}</td><td class="num">${r.Trx_Dropping.toLocaleString('id-ID')}</td>
+      </tr>`).join('') +
+      `</tbody><tfoot><tr><td>Total</td><td class="num">${nz(tot.P)}</td><td class="num">${nz(tot.D)}</td>
+      <td class="num col-total">${nz(tot.T)}</td><td class="num">${tot.tp.toLocaleString('id-ID')}</td><td class="num">${tot.td.toLocaleString('id-ID')}</td></tr></tfoot></table>`;
   }
   else {
     pager.style.display = 'none';
