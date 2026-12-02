@@ -364,6 +364,8 @@
   .scan-month-option input{margin:0;accent-color:#1e40af}
   .scan-month-help{padding:5px 8px 7px;font-size:9px;color:#64748b;border-bottom:1px solid #eef2f7;margin-bottom:3px}
   .scan-filters .fg-btn{min-width:auto;flex-shrink:0}
+  .scan-filters .fg-sales-quick select{height:var(--hscan,28px);min-width:110px;border:1px solid #cbd5e1;font-weight:600}
+  html[data-theme="dark"] .scan-filters .fg-sales-quick select{border:1px solid #475569}
   .scan-filters .fg-search{flex:1 1 160px;min-width:140px;max-width:240px}
   .scan-filters .fg-search input[type=search]{
     appearance:none;border:1px solid #dce4f0;background:#fff;
@@ -1309,12 +1311,6 @@
                 </div>
               </div>
               <div class="fg">
-                <label for="fltSales">Sales</label>
-                <select id="fltSales" onchange="scheduleScanFilters(50)">
-                  <option value="">Semua Sales</option>
-                </select>
-              </div>
-              <div class="fg">
                 <label for="fltProdukSumberData">Produk</label>
                 <select id="fltProdukSumberData" onchange="scheduleScanFilters(50)">
                   <option value="">Semua Produk</option>
@@ -1348,6 +1344,12 @@
               <button type="button" class="btn-bayar-toggle bayar-cash" id="btnBayarCash" onclick="toggleBayarQuick('CASH')" title="Tampilkan hanya transaksi CASH">CASH</button>
               <button type="button" class="btn-bayar-toggle bayar-tempo" id="btnBayarTempo" onclick="toggleBayarQuick('TEMPO')" title="Tampilkan hanya transaksi TEMPO">TEMPO</button>
             </div>
+          </div>
+          <div class="fg fg-sales-quick">
+            <label for="fltSales">Sales</label>
+            <select id="fltSales" aria-label="Filter Sales" title="Filter berdasarkan Sales" onchange="scheduleScanFilters(50)">
+              <option value="">Semua Sales</option>
+            </select>
           </div>
           <div class="fg fg-search">
             <label>&nbsp;</label>
