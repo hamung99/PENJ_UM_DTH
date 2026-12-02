@@ -4800,16 +4800,27 @@ function exportSumberDataExcel(){
     const allRows=(scanResults.sumberDataAll||[]);
     const kw=bayarQ?((String(bayarQ).toUpperCase()==='TEMPO')?'PIUTANG':'DROPPING'):'';
     const umKet=r=>String((r.um&&r.um.keterangan)||'').toUpperCase();
-    // (a) UM yang nomor fakturnya tidak ketemu di Penjualan
-    let umTanpa=allRows.filter(r=>r.rowType==='um-only' && r.um).map(r=>Object.assign({},r,{_alasan:'Tanpa data Penjualan'}));
-    if(kw) umTanpa=umTanpa.filter(r=>umKet(r).includes(kw));
-    // (b) UM jenis CASH DROPPING tapi fakturnya TEMPO (atau sebaliknya) -> tidak ikut di Excel yang difilter
-    if(kw){
-      const wantTempo=(String(bayarQ).toUpperCase()==='TEMPO');
-      const beda=allRows.filter(r=>r.rowType==='gabungan' && r.um && umKet(r).includes(kw) && (isPembayaranTempo(r.pembayaran)!==wantTempo))
-        .map(r=>Object.assign({},r,{_alasan:'Faktur '+(wantTempo?'CASH':'TEMPO')+' (dibayar lewat '+(wantTempo?'Piutang':'Dropping')+')'}));
-      umTanpa=umTanpa.concat(beda);
-    }
+    const wantTempo=(String(bayarQ).toUpperCase()==='TEMPO');
+    // Pecah per baris UM asli (hits) supaya nominal tidak tercampur antara Piutang & Dropping
+    const mkEntry=function(r,h,alasan){
+      return {rowType:r.rowType, sales:h.sales||r.sales||'', sortDate:parseScanDate(h.tanggal)||r.sortDate, _alasan:alasan,
+        um:{tanggal:h.tanggal||'', faktur:h.faktur||r.noFaktur||'', sales:h.sales||r.sales||'',
+            keterangan:[h.customer,h.alamat,h.sales,h.jenis].filter(Boolean).join(' · '), nominal:h.nominal}};
+    };
+    const jenisOk=h=>!kw || String(h.jenis||'').toUpperCase().includes(kw);
+    let umTanpa=[];
+    allRows.forEach(function(r){
+      if(!r.um) return;
+      const hits=(r.um.hits&&r.um.hits.length)?r.um.hits:null;
+      if(r.rowType==='um-only'){
+        // (a) UM yang nomor fakturnya tidak ketemu di Penjualan
+        if(hits){ hits.filter(jenisOk).forEach(h=>umTanpa.push(mkEntry(r,h,'Tanpa data Penjualan'))); }
+        else if(!kw || umKet(r).includes(kw)){ umTanpa.push(Object.assign({},r,{_alasan:'Tanpa data Penjualan'})); }
+      } else if(r.rowType==='gabungan' && kw && hits && isPembayaranTempo(r.pembayaran)!==wantTempo){
+        // (b) UM jenis CASH DROPPING tapi fakturnya TEMPO (atau sebaliknya)
+        hits.filter(jenisOk).forEach(h=>umTanpa.push(mkEntry(r,h,'Faktur '+(wantTempo?'CASH':'TEMPO')+' (dibayar lewat '+(wantTempo?'Piutang':'Dropping')+')')));
+      }
+    });
     if(fSalesX){ const ns=normScan(fSalesX); umTanpa=umTanpa.filter(r=>normScan((r.um&&r.um.sales)||r.sales)===ns); }
     if(fBulanUmX.length){ const st=new Set(fBulanUmX); umTanpa=umTanpa.filter(r=>r.um.tanggal && st.has(monthKeyFromDate(r.um.tanggal))); }
     umTanpa.sort((a,b)=>(a.sortDate?a.sortDate.getTime():0)-(b.sortDate?b.sortDate.getTime():0));
