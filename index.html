@@ -4797,21 +4797,29 @@ function exportSumberDataExcel(){
   try{
     const fSalesX=((document.getElementById('fltSales')||{}).value||'').trim();
     const fBulanUmX=[...(((document.getElementById('fltBulanUM')||{}).selectedOptions)||[])].map(o=>o.value).filter(Boolean);
-    let umTanpa=(scanResults.sumberDataAll||[]).filter(r=>r.rowType==='um-only' && r.um);
+    const allRows=(scanResults.sumberDataAll||[]);
+    const kw=bayarQ?((String(bayarQ).toUpperCase()==='TEMPO')?'PIUTANG':'DROPPING'):'';
+    const umKet=r=>String((r.um&&r.um.keterangan)||'').toUpperCase();
+    // (a) UM yang nomor fakturnya tidak ketemu di Penjualan
+    let umTanpa=allRows.filter(r=>r.rowType==='um-only' && r.um).map(r=>Object.assign({},r,{_alasan:'Tanpa data Penjualan'}));
+    if(kw) umTanpa=umTanpa.filter(r=>umKet(r).includes(kw));
+    // (b) UM jenis CASH DROPPING tapi fakturnya TEMPO (atau sebaliknya) -> tidak ikut di Excel yang difilter
+    if(kw){
+      const wantTempo=(String(bayarQ).toUpperCase()==='TEMPO');
+      const beda=allRows.filter(r=>r.rowType==='gabungan' && r.um && umKet(r).includes(kw) && (isPembayaranTempo(r.pembayaran)!==wantTempo))
+        .map(r=>Object.assign({},r,{_alasan:'Faktur '+(wantTempo?'CASH':'TEMPO')+' (dibayar lewat '+(wantTempo?'Piutang':'Dropping')+')'}));
+      umTanpa=umTanpa.concat(beda);
+    }
     if(fSalesX){ const ns=normScan(fSalesX); umTanpa=umTanpa.filter(r=>normScan((r.um&&r.um.sales)||r.sales)===ns); }
     if(fBulanUmX.length){ const st=new Set(fBulanUmX); umTanpa=umTanpa.filter(r=>r.um.tanggal && st.has(monthKeyFromDate(r.um.tanggal))); }
-    if(bayarQ){
-      const kw=(String(bayarQ).toUpperCase()==='TEMPO')?'PIUTANG':'DROPPING';
-      umTanpa=umTanpa.filter(r=>String(r.um.keterangan||'').toUpperCase().includes(kw));
-    }
     umTanpa.sort((a,b)=>(a.sortDate?a.sortDate.getTime():0)-(b.sortDate?b.sortDate.getTime():0));
     const totUmTanpa=umTanpa.reduce((n,r)=>n+(toNum(r.um.nominal)||0),0);
     const sumOUm=(ws[XLSX.utils.encode_cell({r:totalRowIdx,c:14})]||{}).v||0;
 
     const r1=totalRowIdx+1, r2=totalRowIdx+2;
     const lblStyle=function(rgb){return {fill:{patternType:'solid',fgColor:{rgb:rgb}},font:{bold:true},border:totBorder};};
-    ws[XLSX.utils.encode_cell({r:r1,c:0})]={t:'s',v:'UM tanpa Penjualan ('+umTanpa.length+' baris, lihat sheet "UM Tanpa Penjualan")',s:lblStyle('F8CBAD')};
-    ws[XLSX.utils.encode_cell({r:r2,c:0})]={t:'s',v:'TOTAL UM SEMUA (Scan Data + UM tanpa Penjualan)',s:lblStyle('C6E0B4')};
+    ws[XLSX.utils.encode_cell({r:r1,c:0})]={t:'s',v:'UM di luar Scan ini ('+umTanpa.length+' baris, lihat sheet "UM Di Luar Scan")',s:lblStyle('F8CBAD')};
+    ws[XLSX.utils.encode_cell({r:r2,c:0})]={t:'s',v:'TOTAL UM SEMUA (Scan Data + UM di luar Scan)',s:lblStyle('C6E0B4')};
     for(let c=1;c<=lastCol;c++){
       ws[XLSX.utils.encode_cell({r:r1,c:c})]={t:'s',v:'',s:lblStyle('F8CBAD')};
       ws[XLSX.utils.encode_cell({r:r2,c:c})]={t:'s',v:'',s:lblStyle('C6E0B4')};
@@ -4821,15 +4829,15 @@ function exportSumberDataExcel(){
     ws['!merges'].push({s:{r:r1,c:0},e:{r:r1,c:12}},{s:{r:r2,c:0},e:{r:r2,c:12}});
     ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:r2,c:lastCol}});
 
-    const h2=['NO','TGL UM','NO FAKTUR UM','SALES','KETERANGAN (Customer · Alamat · Sales · Jenis)','NOM UM','KET UM'];
+    const h2=['NO','TGL UM','NO FAKTUR UM','SALES','KETERANGAN (Customer · Alamat · Sales · Jenis)','NOM UM','ALASAN TIDAK MASUK SCAN'];
     const rows2=umTanpa.map(function(r,i){
-      return [i+1, r.um.tanggal?formatScanDate(r.um.tanggal):'', r.um.faktur||'', r.um.sales||r.sales||'', r.um.keterangan||'', toNum(r.um.nominal)||0, r.um.ket||''];
+      return [i+1, r.um.tanggal?formatScanDate(r.um.tanggal):'', r.um.faktur||'', r.um.sales||r.sales||'', r.um.keterangan||'', toNum(r.um.nominal)||0, r._alasan||''];
     });
-    const w2=[['UM TANPA PENJUALAN — '+filterLabel],['Uang Masuk yang nomor fakturnya tidak ketemu di Data Penjualan (tidak ikut di sheet "Sumber Data")'],h2].concat(rows2);
+    const w2=[['UM DI LUAR SCAN — '+filterLabel],['Uang Masuk yang tidak ikut di sheet "Sumber Data" (faktur tidak ada di Penjualan, atau jenis bayar fakturnya beda)'],h2].concat(rows2);
     w2.push([]);
     w2.push(['TOTAL ('+umTanpa.length+' baris)','','','','',totUmTanpa,'']);
     ws2=XLSX.utils.aoa_to_sheet(w2);
-    ws2['!cols']=[{wch:5},{wch:10},{wch:18},{wch:10},{wch:55},{wch:14},{wch:22}];
+    ws2['!cols']=[{wch:5},{wch:10},{wch:18},{wch:10},{wch:55},{wch:14},{wch:38}];
     ws2['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:0},e:{r:1,c:6}}];
     const totR2=3+rows2.length+1;
     for(let r=3;r<=totR2;r++){ const a=ws2[XLSX.utils.encode_cell({r:r,c:5})]; if(a&&typeof a.v==='number') a.z='#,##0'; }
@@ -4848,7 +4856,7 @@ function exportSumberDataExcel(){
 
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Sumber Data');
-  if(ws2) XLSX.utils.book_append_sheet(wb,ws2,'UM Tanpa Penjualan');
+  if(ws2) XLSX.utils.book_append_sheet(wb,ws2,'UM Di Luar Scan');
   XLSX.writeFile(wb,'Sumber_Data_'+fileTag+'_'+stamp+'.xlsx');
   if(typeof showToast==='function'){
     showToast('Excel "'+filterLabel+'" diunduh ('+data.length.toLocaleString('id-ID')+' baris) — siap print.');
