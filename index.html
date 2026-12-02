@@ -2738,7 +2738,11 @@ function resetScanFilters(){
     scanResults.penKosongSemua = false;
     scanResults.umMismatchOnly = false;
     scanResults.umCurigaOnly = false;
+    scanResults.umTitipLunas = false;   // sebelumnya tidak ikut di-reset
+    scanResults.umAdaLunas = false;     // sebelumnya tidak ikut di-reset
   }
+  if(_scanFilterTimer){ clearTimeout(_scanFilterTimer); _scanFilterTimer=null; }
+  _scanFilterPending=false;
   const btnPuk = document.getElementById('btnPenAdaUmKosong');
   if(btnPuk){ btnPuk.classList.remove('active'); btnPuk.innerHTML = '⚠ Penjualan Ada · UM Kosong'; }
   const btnPukT = document.getElementById('btnPenAdaUmKosongTempo');
@@ -2752,6 +2756,9 @@ function resetScanFilters(){
   const btnUmm = document.getElementById('btnUmMismatch');
   if(btnUmm){ btnUmm.classList.remove('active'); btnUmm.innerHTML = '🚩 UM Beda Customer/Alamat/Sales'; }
   applyScanFilters();
+  try{ updateGearMenu(); }catch(e){}
+  try{ updateScanFilterMenuState(); }catch(e){}
+  if(typeof showToast==='function') showToast('Filter & pencarian direset.');
 }
 
 /** Cek apakah faktur punya baris nominal minus (pola batal/retur) */
@@ -4218,12 +4225,21 @@ function applySumberDataFilters(){
   }
   if(fCari){
     out = out.filter(r=>{
+      const nomTxt = [r.nominalFaktur, r.um && r.um.nominal, r.um && r.um.tagihan]
+        .map(v=>{ const n=scanNum(v); return n? String(Math.round(n)) : ''; }).join(' ');
       const hay = [
-        r.noFaktur, r.customer, r.alamat, r.sales,
+        r.noFaktur, r.customer, r.alamat, r.sales, r.pembayaran,
+        produkLabelFromKat(r.produkKategori),
+        r.um && r.um.faktur, r.um && r.um.customer, r.um && r.um.alamat, r.um && r.um.sales,
         r.um && r.um.keterangan, r.dth && r.dth.keterangan, r.ar && r.ar.keterangan,
         r.ar && r.ar.status
       ].map(v=>String(v||'').toLowerCase()).join(' ');
-      return hay.includes(fCari);
+      // Semua kata harus ada (urutan bebas). Angka boleh diketik dengan titik/koma: 921.500 = 921500
+      return fCari.split(/\s+/).filter(Boolean).every(t=>{
+        if(hay.includes(t)) return true;
+        const d=t.replace(/[.,]/g,'');
+        return /^\d+$/.test(d) && (nomTxt.includes(d) || hay.includes(d));
+      });
     });
   }
 
