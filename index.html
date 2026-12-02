@@ -4792,6 +4792,54 @@ function exportSumberDataExcel(){
   }
   ws['!rows'][totalRowIdx]={hpt:22};
 
+  /* ---- REKONSILIASI: Uang Masuk yang TIDAK punya pasangan Penjualan ---- */
+  let ws2=null;
+  try{
+    const fSalesX=((document.getElementById('fltSales')||{}).value||'').trim();
+    const fBulanUmX=[...(((document.getElementById('fltBulanUM')||{}).selectedOptions)||[])].map(o=>o.value).filter(Boolean);
+    let umTanpa=(scanResults.sumberDataAll||[]).filter(r=>r.rowType==='um-only' && r.um);
+    if(fSalesX){ const ns=normScan(fSalesX); umTanpa=umTanpa.filter(r=>normScan((r.um&&r.um.sales)||r.sales)===ns); }
+    if(fBulanUmX.length){ const st=new Set(fBulanUmX); umTanpa=umTanpa.filter(r=>r.um.tanggal && st.has(monthKeyFromDate(r.um.tanggal))); }
+    if(bayarQ){
+      const kw=(String(bayarQ).toUpperCase()==='TEMPO')?'PIUTANG':'DROPPING';
+      umTanpa=umTanpa.filter(r=>String(r.um.keterangan||'').toUpperCase().includes(kw));
+    }
+    umTanpa.sort((a,b)=>(a.sortDate?a.sortDate.getTime():0)-(b.sortDate?b.sortDate.getTime():0));
+    const totUmTanpa=umTanpa.reduce((n,r)=>n+(toNum(r.um.nominal)||0),0);
+    const sumOUm=(ws[XLSX.utils.encode_cell({r:totalRowIdx,c:14})]||{}).v||0;
+
+    const r1=totalRowIdx+1, r2=totalRowIdx+2;
+    const lblStyle=function(rgb){return {fill:{patternType:'solid',fgColor:{rgb:rgb}},font:{bold:true},border:totBorder};};
+    ws[XLSX.utils.encode_cell({r:r1,c:0})]={t:'s',v:'UM tanpa Penjualan ('+umTanpa.length+' baris, lihat sheet "UM Tanpa Penjualan")',s:lblStyle('F8CBAD')};
+    ws[XLSX.utils.encode_cell({r:r2,c:0})]={t:'s',v:'TOTAL UM SEMUA (Scan Data + UM tanpa Penjualan)',s:lblStyle('C6E0B4')};
+    for(let c=1;c<=lastCol;c++){
+      ws[XLSX.utils.encode_cell({r:r1,c:c})]={t:'s',v:'',s:lblStyle('F8CBAD')};
+      ws[XLSX.utils.encode_cell({r:r2,c:c})]={t:'s',v:'',s:lblStyle('C6E0B4')};
+    }
+    ws[XLSX.utils.encode_cell({r:r1,c:14})]={t:'n',v:totUmTanpa,z:'#,##0',s:Object.assign({},lblStyle('F8CBAD'),{alignment:{horizontal:'right'}})};
+    ws[XLSX.utils.encode_cell({r:r2,c:14})]={t:'n',v:sumOUm+totUmTanpa,z:'#,##0',f:'O'+(totalRowIdx+1)+'+O'+(r1+1),s:Object.assign({},lblStyle('C6E0B4'),{alignment:{horizontal:'right'}})};
+    ws['!merges'].push({s:{r:r1,c:0},e:{r:r1,c:12}},{s:{r:r2,c:0},e:{r:r2,c:12}});
+    ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:r2,c:lastCol}});
+
+    const h2=['NO','TGL UM','NO FAKTUR UM','SALES','KETERANGAN (Customer · Alamat · Sales · Jenis)','NOM UM','KET UM'];
+    const rows2=umTanpa.map(function(r,i){
+      return [i+1, r.um.tanggal?formatScanDate(r.um.tanggal):'', r.um.faktur||'', r.um.sales||r.sales||'', r.um.keterangan||'', toNum(r.um.nominal)||0, r.um.ket||''];
+    });
+    const w2=[['UM TANPA PENJUALAN — '+filterLabel],['Uang Masuk yang nomor fakturnya tidak ketemu di Data Penjualan (tidak ikut di sheet "Sumber Data")'],h2].concat(rows2);
+    w2.push([]);
+    w2.push(['TOTAL ('+umTanpa.length+' baris)','','','','',totUmTanpa,'']);
+    ws2=XLSX.utils.aoa_to_sheet(w2);
+    ws2['!cols']=[{wch:5},{wch:10},{wch:18},{wch:10},{wch:55},{wch:14},{wch:22}];
+    ws2['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:0},e:{r:1,c:6}}];
+    const totR2=3+rows2.length+1;
+    for(let r=3;r<=totR2;r++){ const a=ws2[XLSX.utils.encode_cell({r:r,c:5})]; if(a&&typeof a.v==='number') a.z='#,##0'; }
+    for(let c=0;c<=6;c++){
+      const a=XLSX.utils.encode_cell({r:totR2,c:c});
+      if(!ws2[a]) ws2[a]={t:'s',v:''};
+      ws2[a].s={fill:{patternType:'solid',fgColor:{rgb:'FFC000'}},font:{bold:true},border:totBorder};
+    }
+  }catch(e){ console.warn('rekonsiliasi UM tanpa penjualan gagal', e); ws2=null; }
+
   ws['!pageSetup']={
     orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0,
     paperSize:9, horizontalCentered:true
@@ -4800,6 +4848,7 @@ function exportSumberDataExcel(){
 
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Sumber Data');
+  if(ws2) XLSX.utils.book_append_sheet(wb,ws2,'UM Tanpa Penjualan');
   XLSX.writeFile(wb,'Sumber_Data_'+fileTag+'_'+stamp+'.xlsx');
   if(typeof showToast==='function'){
     showToast('Excel "'+filterLabel+'" diunduh ('+data.length.toLocaleString('id-ID')+' baris) — siap print.');
