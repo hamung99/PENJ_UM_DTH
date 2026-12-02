@@ -307,6 +307,7 @@
   <div class="tabs" id="tabs" style="display:none">
     <button data-tab="detail" class="active">Data Detail</button>
     <button data-tab="harian">Rekap Harian</button>
+    <button data-tab="tanggal">Rekap per Tanggal</button>
     <button data-tab="sales">Rekap Sales</button>
     <button data-tab="minyak">Rekap Minyak &amp; Rupa2</button>
     <button type="button" id="btnExportUmFilter" onclick="exportActiveUmExcel()" title="Unduh Excel tab aktif sesuai filter" style="padding:4px 12px;border:1px solid #15803d;background:#16a34a;color:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;margin-left:4px">⬇️ Excel</button>
@@ -1053,6 +1054,14 @@ function exportActiveUmExcel(){
   } else if(activeTab === 'sales'){
     sheetName = 'Rekap_Sales';
     data = rekapSales();
+  } else if(activeTab === 'tanggal'){
+    sheetName = 'Rekap_per_Tanggal';
+    data = rekapTanggal().map(r => ({
+      'TGL': r.Tanggal_Laporan,
+      'Minyak Cash': r.Minyak_Cash, 'Minyak Transfer': r.Minyak_Transfer,
+      'Rupa2 Cash': r.Rupa2_Cash, 'Rupa2 Transfer': r.Rupa2_Transfer,
+      'TOTAL MINYAK': r.Total_Minyak, 'TOTAL RUPA RUPA': r.Total_Rupa2, 'TOTAL HARIAN': r.Total_Harian
+    }));
   } else if(activeTab === 'minyak'){
     sheetName = 'Rekap_Minyak_Rupa2';
     data = rekapMinyak();
@@ -1087,6 +1096,19 @@ function groupSum(key){
 function rekapHarian(){
   const map = groupSum('Tanggal_Laporan');
   return Object.keys(map).sort().reverse().map(k => ({Tanggal_Laporan:k, ...map[k]}));
+}
+/** Rekap per tanggal: total uang masuk tiap tanggal (Minyak & Rupa2, Cash + Transfer) */
+function rekapTanggal(){
+  return rekapHarian().map(r => {
+    const tm = r.Minyak_Cash + r.Minyak_Transfer;
+    const tr = r.Rupa2_Cash + r.Rupa2_Transfer;
+    return {
+      Tanggal_Laporan: r.Tanggal_Laporan,
+      Minyak_Cash: r.Minyak_Cash, Minyak_Transfer: r.Minyak_Transfer,
+      Rupa2_Cash: r.Rupa2_Cash, Rupa2_Transfer: r.Rupa2_Transfer,
+      Total_Minyak: tm, Total_Rupa2: tr, Total_Harian: tm + tr
+    };
+  }).sort((a,b) => a.Tanggal_Laporan.localeCompare(b.Tanggal_Laporan)); // urut tanggal naik, mudah dicek
 }
 function rekapSales(){
   const map = groupSum('Sales');
@@ -1229,17 +1251,20 @@ function renderTable(){
     let data, cols, keys;
     if(activeTab === 'sales'){ title='Rekap Sales'; data=rekapSales(); keys=['Sales']; cols=['Sales','Tagihan_Nominal','Minyak_Cash','Minyak_Transfer','Rupa2_Cash','Rupa2_Transfer','Total','Jumlah_Transaksi']; }
     if(activeTab === 'minyak'){ title='Rekap Minyak & Rupa2'; data=rekapMinyak(); keys=['Tanggal_Laporan']; cols=['Tanggal_Laporan','Minyak_Cash','Minyak_Transfer','Rupa2_Cash','Rupa2_Transfer','Total_Minyak','Total_Rupa2','Total']; }
-    if(q) data = data.filter(r => keys.some(k => r[k] && String(r[k]).toLowerCase().includes(q)));
+    if(activeTab === 'tanggal'){ title='Rekap per Tanggal'; data=rekapTanggal(); keys=['Tanggal_Laporan']; cols=['Tanggal_Laporan','Minyak_Cash','Minyak_Transfer','Rupa2_Cash','Rupa2_Transfer','Total_Minyak','Total_Rupa2','Total_Harian']; }
+    if(q) data = data.filter(r => keys.some(k => r[k] && (String(r[k]).toLowerCase().includes(q) || (k==='Tanggal_Laporan' && tglId(r[k]).includes(q)))));
     const numCols = cols.slice(1);
     const label = {Tanggal_Laporan:'Tanggal',Sales:'Sales',Tagihan_Nominal:'Tagihan/Nominal',Minyak_Cash:'Minyak Cash',Minyak_Transfer:'Minyak Transfer',Rupa2_Cash:'Rupa2 Cash',Rupa2_Transfer:'Rupa2 Transfer',Total_Minyak:'Total Minyak',Total_Rupa2:'Total Rupa2',Total:'Total',Jumlah_Transaksi:'Jml Trx'};
-    html = `<table><thead><tr>${cols.map(c=>`<th class="${numCols.includes(c)?'num':''}${c==='Total'?' col-total':''}">${label[c]||c}</th>`).join('')}</tr></thead><tbody>` +
+    if(activeTab === 'tanggal') Object.assign(label, {Tanggal_Laporan:'TGL',Minyak_Cash:'Minyak Cash',Minyak_Transfer:'Minyak Transfer',Rupa2_Cash:'Rupa2 Cash',Rupa2_Transfer:'Rupa2 Transfer',Total_Minyak:'TOTAL MINYAK',Total_Rupa2:'TOTAL RUPA RUPA',Total_Harian:'TOTAL HARIAN'});
+    const isTot = c => c==='Total' || c==='Total_Harian';
+    html = `<table><thead><tr>${cols.map(c=>`<th class="${numCols.includes(c)?'num':''}${isTot(c)?' col-total':''}">${label[c]||c}</th>`).join('')}</tr></thead><tbody>` +
       data.map(r => `<tr>${cols.map(c => numCols.includes(c)
-          ? `<td class="num${c==='Total'?' col-total':''}">${c==='Jumlah_Transaksi' ? r[c].toLocaleString('id-ID') : nz(r[c])}</td>`
+          ? `<td class="num${isTot(c)?' col-total':''}">${c==='Jumlah_Transaksi' ? r[c].toLocaleString('id-ID') : nz(r[c])}</td>`
           : `<td>${c==='Tanggal_Laporan' ? tglId(r[c]) : esc(r[c])}</td>`).join('')}</tr>`).join('') +
       `</tbody><tfoot><tr>${cols.map((c,i) => {
           if(i===0) return `<td>Total</td>`;
           if(c==='Jumlah_Transaksi') return `<td class="num">${data.reduce((a,r)=>a+r[c],0).toLocaleString('id-ID')}</td>`;
-          return `<td class="num${c==='Total'?' col-total':''}">${nz(data.reduce((a,r)=>a+r[c],0))}</td>`;
+          return `<td class="num${isTot(c)?' col-total':''}">${nz(data.reduce((a,r)=>a+r[c],0))}</td>`;
       }).join('')}</tr></tfoot></table>`;
   }
   const _tt=document.getElementById('tableTitle'); if(_tt) _tt.textContent = title;
