@@ -4722,6 +4722,27 @@ function exportSumberDataExcel(){
     });
   }
 
+  /* ---- BARIS TOTAL (SUBTOTAL: ikut berubah kalau di-filter di Excel) ---- */
+  const totalRowIdx=lastDataRow+2;            // 1 baris kosong sebagai pemisah dari autofilter
+  const firstExcelRow=4, lastExcelRow=lastDataRow+1;
+  const totalLabelAddr=XLSX.utils.encode_cell({r:totalRowIdx,c:0});
+  ws[totalLabelAddr]={t:'s', v:'TOTAL ('+data.length.toLocaleString('id-ID')+' baris)'};
+  ws['!merges'].push({s:{r:totalRowIdx,c:0}, e:{r:totalRowIdx,c:4}});
+  Object.keys(moneyCols).forEach(function(cStr){
+    const c=+cStr;
+    const colL=XLSX.utils.encode_col(c);
+    let sum=0;
+    for(let r=3;r<=lastDataRow;r++){
+      const cell=ws[XLSX.utils.encode_cell({r:r,c:c})];
+      if(cell && typeof cell.v==='number') sum+=cell.v;
+    }
+    ws[XLSX.utils.encode_cell({r:totalRowIdx,c:c})]={
+      t:'n', v:sum, z:'#,##0',
+      f:'SUBTOTAL(109,'+colL+firstExcelRow+':'+colL+lastExcelRow+')'
+    };
+  });
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:totalRowIdx,c:lastCol}});
+
   ws['!pageSetup']={
     orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0,
     paperSize:9, horizontalCentered:true
