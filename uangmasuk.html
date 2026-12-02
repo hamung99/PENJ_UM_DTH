@@ -47,8 +47,8 @@
   .cards{
     display:grid;
     grid-template-columns:repeat(4,1fr);
-    gap:10px;
-    margin:12px 0 14px;
+    gap:8px;
+    margin:8px 0 10px;
   }
   @media(max-width:900px){
     .cards{grid-template-columns:repeat(2,1fr)}
@@ -58,7 +58,7 @@
     background:linear-gradient(145deg,#ffffff 0%,#f0f6ff 100%);
     border:1px solid transparent;
     border-radius:12px;
-    padding:10px 14px;
+    padding:6px 12px;
     box-shadow:0 0 0 1px rgba(47,110,180,.12),0 4px 16px rgba(31,78,120,.08),inset 0 1px 0 rgba(255,255,255,.9);
     overflow:hidden;
     transition:transform .2s,box-shadow .2s;
@@ -79,11 +79,11 @@
     box-shadow:0 0 0 1px rgba(47,110,180,.22),0 8px 24px rgba(31,78,120,.14),0 0 20px rgba(91,155,213,.15);
   }
   .card .label{
-    font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;
+    font-size:9.5px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;
     font-weight:600;position:relative;z-index:1;
   }
   .card .value{
-    display:block;font-size:16px;font-weight:700;margin-top:4px;line-height:1.2;
+    display:block;font-size:13px;font-weight:400;margin-top:2px;line-height:1.2;
     color:#0f172a;letter-spacing:-.01em;position:relative;z-index:1;
   }
   .card.blue  .value{color:#0c3b8a}
@@ -119,6 +119,7 @@
   tbody td{padding:7px 12px;border-bottom:1px solid var(--border)}
   tbody tr:hover{background:#eaf0fa}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  th.col-total,td.col-total{width:1%;white-space:nowrap;padding-left:8px;padding-right:12px}
   td.kategori-pembayaran{font-size:11px;line-height:1.35;white-space:normal;min-width:110px}
   tfoot td{padding:10px 12px;font-weight:700;background:#eef2fb;border-top:2px solid var(--border)}
   .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
@@ -152,13 +153,13 @@
   table.table-harian th:nth-child(5),
   table.table-harian td:nth-child(5){width:11%}    /* No Faktur */
   table.table-harian th:nth-child(6),
-  table.table-harian td:nth-child(6){width:11%}    /* Nama Toko */
+  table.table-harian td:nth-child(6){width:12.5%}    /* Nama Toko */
   table.table-harian th:nth-child(7),
-  table.table-harian td:nth-child(7){width:9%}     /* Alamat */
+  table.table-harian td:nth-child(7){width:9.5%}     /* Alamat */
   table.table-harian th:nth-child(8),
   table.table-harian td:nth-child(8){width:5.5%}   /* Tgl Faktur */
   table.table-harian th:nth-child(9),
-  table.table-harian td:nth-child(9){width:7%}     /* JT */
+  table.table-harian td:nth-child(9){width:5.5%}   /* JT */
   table.table-harian th:nth-child(10),
   table.table-harian td:nth-child(10){width:9%}    /* Tagihan */
   table.table-harian th:nth-child(11),
@@ -166,7 +167,7 @@
   table.table-harian th:nth-child(12),
   table.table-harian td:nth-child(12){width:5.5%}  /* Ket */
   table.table-harian th:nth-child(13),
-  table.table-harian td:nth-child(13){width:8%}    /* Total */
+  table.table-harian td:nth-child(13){width:6%}    /* Total */
 
   /* ===== AREA UPLOAD / MODAL ===== */
   .overlay{
@@ -1106,6 +1107,7 @@ function rekapMinyak(){
    ========================================================================== */
 const rupiah = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 /** Format lebih pendek untuk tabel padat (tanpa prefix Rp) */
+const nz = n => (!n || Math.round(n)===0) ? '' : Math.round(n).toLocaleString('id-ID');
 const rupiahShort = n => Math.round(n || 0).toLocaleString('id-ID');
 function tglId(iso){
   if(!iso) return '';
@@ -1177,7 +1179,7 @@ function renderTable(){
       html = `<table class="table-harian"><thead><tr>
         <th>Tanggal</th><th>Jenis</th><th>Sales</th><th>Penerima</th>
         <th>No Faktur</th><th>Nama Toko</th><th>Alamat</th><th>Tgl Faktur</th><th>JT</th>
-        <th class="num">Tagihan</th><th>Kategori/Pembayaran</th><th>Ket</th><th class="num">Total</th>
+        <th class="num">Tagihan</th><th>Kategori/Pembayaran</th><th>Ket</th><th class="num col-total">Total</th>
         </tr></thead><tbody>` +
         pageData.map(r => `<tr>
           <td>${tglId(r.Tanggal_Laporan)}</td>
@@ -1187,31 +1189,31 @@ function renderTable(){
           <td title="${esc(r.No_Faktur)}">${esc(r.No_Faktur)}</td>
           <td title="${esc(r.Nama_Toko)}">${esc(r.Nama_Toko)}</td>
           <td title="${esc(r.Alamat)}">${esc(r.Alamat)}</td>
-          <td>${tglId(r.Tgl_Faktur)}</td><td title="${esc(r.JT)}">${esc(r.JT)}</td>
-          <td class="num" title="${rupiah(r.Tagihan_Nominal)}">${rupiahShort(r.Tagihan_Nominal)}</td>
+          <td>${tglId(r.Tgl_Faktur)}</td><td>${tglId(r.JT)}</td>
+          <td class="num" >${nz(r.Tagihan_Nominal)}</td>
           <td class="kategori-pembayaran">${kategoriPembayaranHtml(r)}</td>
           <td title="${esc(r.Keterangan)}">${esc(r.Keterangan)}</td>
-          <td class="num" title="${rupiah(r.Total)}"><b>${rupiahShort(r.Total)}</b></td>
+          <td class="num col-total"><b>${nz(r.Total)}</b></td>
         </tr>`).join('') +
-        `</tbody><tfoot><tr><td colspan="12">Total (${totalRows.toLocaleString('id-ID')} transaksi)</td><td class="num" title="${rupiah(sum)}">${rupiahShort(sum)}</td></tr></tfoot></table>`;
+        `</tbody><tfoot><tr><td colspan="12">Total (${totalRows.toLocaleString('id-ID')} transaksi)</td><td class="num col-total">${nz(sum)}</td></tr></tfoot></table>`;
     } else {
       html = `<table><thead><tr>
         <th>Tanggal</th><th>Jenis</th><th>No</th><th>Sales</th><th>Penerima</th>
         <th>No Faktur</th><th>Nama Toko</th><th>Alamat</th><th>Tgl Faktur</th><th>JT</th>
         <th class="num">Tagihan</th><th class="num">Minyak Cash</th><th class="num">Minyak Transfer</th>
-        <th class="num">Rupa2 Cash</th><th class="num">Rupa2 Transfer</th><th>Ket</th><th class="num">Total</th>
+        <th class="num">Rupa2 Cash</th><th class="num">Rupa2 Transfer</th><th>Ket</th><th class="num col-total">Total</th>
         </tr></thead><tbody>` +
         pageData.map(r => `<tr>
           <td>${tglId(r.Tanggal_Laporan)}</td>
           <td><span class="badge ${r.Jenis==='PIUTANG TEMPO'?'piutang':'dropping'}">${r.Jenis==='PIUTANG TEMPO'?'PIUTANG':'DROPPING'}</span></td>
           <td>${esc(r.No)}</td><td>${esc(r.Sales)}</td><td>${esc(r.Penerima)}</td>
           <td>${esc(r.No_Faktur)}</td><td>${esc(r.Nama_Toko)}</td><td>${esc(r.Alamat)}</td>
-          <td>${tglId(r.Tgl_Faktur)}</td><td>${esc(r.JT)}</td>
-          <td class="num">${rupiah(r.Tagihan_Nominal)}</td><td class="num">${rupiah(r.Minyak_Cash)}</td>
-          <td class="num">${rupiah(r.Minyak_Transfer)}</td><td class="num">${rupiah(r.Rupa2_Cash)}</td>
-          <td class="num">${rupiah(r.Rupa2_Transfer)}</td><td>${esc(r.Keterangan)}</td><td class="num"><b>${rupiah(r.Total)}</b></td>
+          <td>${tglId(r.Tgl_Faktur)}</td><td>${tglId(r.JT)}</td>
+          <td class="num">${nz(r.Tagihan_Nominal)}</td><td class="num">${nz(r.Minyak_Cash)}</td>
+          <td class="num">${nz(r.Minyak_Transfer)}</td><td class="num">${nz(r.Rupa2_Cash)}</td>
+          <td class="num">${nz(r.Rupa2_Transfer)}</td><td>${esc(r.Keterangan)}</td><td class="num col-total"><b>${nz(r.Total)}</b></td>
         </tr>`).join('') +
-        `</tbody><tfoot><tr><td colspan="16">Total (${totalRows.toLocaleString('id-ID')} transaksi)</td><td class="num">${rupiah(sum)}</td></tr></tfoot></table>`;
+        `</tbody><tfoot><tr><td colspan="16">Total (${totalRows.toLocaleString('id-ID')} transaksi)</td><td class="num col-total">${nz(sum)}</td></tr></tfoot></table>`;
     }
 
     pager.style.display = 'flex';
@@ -1230,14 +1232,14 @@ function renderTable(){
     if(q) data = data.filter(r => keys.some(k => r[k] && String(r[k]).toLowerCase().includes(q)));
     const numCols = cols.slice(1);
     const label = {Tanggal_Laporan:'Tanggal',Sales:'Sales',Tagihan_Nominal:'Tagihan/Nominal',Minyak_Cash:'Minyak Cash',Minyak_Transfer:'Minyak Transfer',Rupa2_Cash:'Rupa2 Cash',Rupa2_Transfer:'Rupa2 Transfer',Total_Minyak:'Total Minyak',Total_Rupa2:'Total Rupa2',Total:'Total',Jumlah_Transaksi:'Jml Trx'};
-    html = `<table><thead><tr>${cols.map(c=>`<th class="${numCols.includes(c)?'num':''}">${label[c]||c}</th>`).join('')}</tr></thead><tbody>` +
+    html = `<table><thead><tr>${cols.map(c=>`<th class="${numCols.includes(c)?'num':''}${c==='Total'?' col-total':''}">${label[c]||c}</th>`).join('')}</tr></thead><tbody>` +
       data.map(r => `<tr>${cols.map(c => numCols.includes(c)
-          ? `<td class="num">${c==='Jumlah_Transaksi' ? r[c].toLocaleString('id-ID') : rupiah(r[c])}</td>`
+          ? `<td class="num${c==='Total'?' col-total':''}">${c==='Jumlah_Transaksi' ? r[c].toLocaleString('id-ID') : nz(r[c])}</td>`
           : `<td>${c==='Tanggal_Laporan' ? tglId(r[c]) : esc(r[c])}</td>`).join('')}</tr>`).join('') +
       `</tbody><tfoot><tr>${cols.map((c,i) => {
           if(i===0) return `<td>Total</td>`;
           if(c==='Jumlah_Transaksi') return `<td class="num">${data.reduce((a,r)=>a+r[c],0).toLocaleString('id-ID')}</td>`;
-          return `<td class="num">${rupiah(data.reduce((a,r)=>a+r[c],0))}</td>`;
+          return `<td class="num${c==='Total'?' col-total':''}">${nz(data.reduce((a,r)=>a+r[c],0))}</td>`;
       }).join('')}</tr></tfoot></table>`;
   }
   const _tt=document.getElementById('tableTitle'); if(_tt) _tt.textContent = title;
