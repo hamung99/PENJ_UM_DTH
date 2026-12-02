@@ -945,6 +945,21 @@
   #scanFakturModal .sfm-detail-table tbody tr:nth-child(even){background:#f8fafc}
   #scanFakturModal .sfm-detail-table tfoot td{font-weight:700;background:#fff3cd}
   #scanFakturModal .sfm-empty{padding:18px 8px;text-align:center;color:#94a3b8;font-size:12px;font-style:italic;background:#f8fafc;border:1px dashed #dce4f0;border-radius:6px}
+
+  /* ===== Modal Detail Faktur (Sumber Data): blok Data Penjualan & Data Uang Masuk ===== */
+  #scanFakturModal .sfm-sec-head{margin:0 0 8px;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#fff}
+  #scanFakturModal .sfm-sec-head.pen{background:#1e3a8a}
+  #scanFakturModal .sfm-sec-head.um{background:#0f766e}
+  #scanFakturModal .sfm-sec-box{border:1px solid #dce4f0;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+  #scanFakturModal .sfm-sec-box.um{background:#f0fdf9;border-color:#a7e3d6}
+  #scanFakturModal .sfm-sec-box .sfm-grid.compact{gap:8px 24px}
+  #scanFakturModal .sfm-sec-box .sfm-grid.compact > div{min-width:90px}
+  #scanFakturModal .sfm-sec-box .sfm-grid.compact > div.wide{flex:1 1 220px}
+  #scanFakturModal .sfm-sec-box .sfm-grid.compact > div.full{flex:1 1 100%}
+  #scanFakturModal .sfm-sec-box .sfm-grid b{min-height:18px}
+  #scanFakturModal .sfm-sec-box .sfm-detail-table{margin-top:10px}
+  html[data-theme="dark"] #scanFakturModal .sfm-sec-box{border-color:#334155}
+  html[data-theme="dark"] #scanFakturModal .sfm-sec-box.um{background:#0b2a27;border-color:#115e59}
   #scanFakturModal .sfm-badge{display:inline-block;background:rgba(220,53,69,.15);color:#b91c2c;font-size:9px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;text-transform:uppercase;letter-spacing:.03em;vertical-align:middle}
   #scanFakturModal .sfm-tgl-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
   #scanFakturModal .sfm-tgl-row .sfm-tgl-main{min-width:0;flex:1}
@@ -5273,6 +5288,49 @@ function openCdFakturModal(side, idx){
   }
 }
 
+/* ===== Modal Sumber Data: blok DATA PENJUALAN (lengkap, sama dengan kolom tabel Scan Data) ===== */
+function sdModalPenHtml(row){
+  const pe=row.penExt, isGab=(row.rowType==='gabungan'), ar=row.ar;
+  const tglShow = pe ? pe.tanggal : ((!isGab && ar && ar.tanggal) ? ar.tanggal : row.tanggal);
+  let nom='', bayar='';
+  if(isGab){ nom = row.nominalFaktur ? rupiahScan(row.nominalFaktur) : ''; bayar = row.pembayaran||''; }
+  else if(pe){ nom = rupiahScan(pe.nominal); bayar = pe.pembayaran||''; }
+  const fld=(lbl,val,cls)=>'<div'+(cls?' class="'+cls+'"':'')+'><label>'+lbl+'</label><b>'+escScan(val==null?'':val)+'</b></div>';
+  let h='<div class="sfm-sec-head pen">📋 Data Penjualan</div><div class="sfm-sec-box"><div class="sfm-grid compact">';
+  h+=fld('Tgl', tglShow?formatScanDate(tglShow):'');
+  h+=fld('JT', scanJt(tglShow));
+  h+=fld('No Faktur', row.noFaktur||row.faktur||'');
+  h+=fld('Sales', row.sales||'');
+  h+='<div><label>Nominal</label><b>'+escScan(nom)+'</b></div>';
+  h+=fld('Bayar', bayar);
+  h+=fld('Produk', produkLabelFromKat(row.produkKategori));
+  h+=fld('Customer', row.customer||'', 'wide');
+  h+=fld('Alamat', row.alamat||'', 'wide');
+  h+='</div>';
+  return h; // kotak ditutup setelah tabel rincian produk
+}
+/* ===== Modal Sumber Data: blok DATA UANG MASUK (lengkap; kosong bila belum ada) ===== */
+function sdModalUmHtml(row){
+  const um=row.um;
+  const fld=(lbl,val,cls)=>'<div'+(cls?' class="'+cls+'"':'')+'><label>'+lbl+'</label><b>'+escScan(val==null?'':val)+'</b></div>';
+  let ketHtml='';
+  if(um){
+    ketHtml+='<span class="sd-badge sd-ada">ADA</span> ';
+    ketHtml+=umKetLabels(um.ket).map(l=>'<span class="sd-badge sd-'+l.kind+'">'+escScan(l.text)+'</span>').join(' ');
+    if(um.count>1) ketHtml+=' <span class="sd-badge sd-multi-um">('+um.count+' UM)</span>';
+    if(um.keterangan) ketHtml+=' '+escScan(um.keterangan);
+  }
+  let h='<div class="sfm-sec-head um">💰 Data Uang Masuk</div><div class="sfm-sec-box um"><div class="sfm-grid compact">';
+  h+=fld('Tgl UM', um?formatScanDate(um.tanggal):'');
+  h+=fld('No Faktur UM', um&&um.faktur?um.faktur:'');
+  h+=fld('Sales UM', um&&um.sales?um.sales:'');
+  h+='<div><label>Tagihan</label><b>'+(um&&um.tagihan?rupiahScan(um.tagihan):'')+'</b></div>';
+  h+='<div><label>Nom UM</label><b>'+(um?rupiahScan(um.nominal):'')+'</b></div>';
+  h+='<div class="full"><label>Keterangan UM</label><b>'+ketHtml+'</b></div>';
+  h+='</div></div>';
+  return h;
+}
+
 function openFakturModal(pageKey, idx){
   try{
     const data = pageKey==='tidak' ? (scanResults.tidak||[])
@@ -5307,6 +5365,7 @@ function openFakturModal(pageKey, idx){
         }catch(e){}
       }
       r = {
+        _sdRow: r,
         faktur: fk,
         tanggal: r.tanggal || '',
         sales: r.sales || '',
@@ -5365,7 +5424,11 @@ function openFakturModal(pageKey, idx){
 
     // Header info: single-row compact layout (No Faktur • Tanggal • Customer • Alamat • Jenis • Pill)
     // Sales diletakkan di baris bawah agar total nominal lebih cepat terlihat tanpa scroll dalam.
-    let html = '<div class="sfm-grid compact">';
+    let html = '';
+    if(pageKey==='sumberData' && r._sdRow){
+      html = sdModalPenHtml(r._sdRow);
+    } else {
+    html = '<div class="sfm-grid compact">';
     html += '<div class="sfm-fld-faktur"><label>No Faktur</label><b>'+escScan(r.faktur)+'</b></div>';
     html += '<div class="sfm-fld-tgl"><label>'+(isUmSide?'Tgl UM':'Tanggal Faktur')+'</label><b>'+escScan(formatScanDate(r.tanggal))+'</b></div>';
     html += '<div class="sfm-fld-cust"><label>Customer</label><b>'+escScan(r.customer||'-')+'</b></div>';
@@ -5382,6 +5445,7 @@ function openFakturModal(pageKey, idx){
     html += '<div class="sfm-fld-sales" style="flex:1 1 100%"><label>Sales</label><b>'+escScan(r.sales||'-')+'</b></div>';
     html += '</div>';
     html += '<div class="sfm-total"><label>'+(isUmSide?'TOTAL NOMINAL UM':'TOTAL NOMINAL FAKTUR')+'</label><b>'+rupiahScan(r.total)+'</b></div>';
+    }
 
     // ===== Rincian Produk (tabel baris mentah) — ditampilkan LEBIH DULU, sebelum
     // status di sumber lain, supaya langsung terlihat tanpa scroll saat modal dibuka =====
@@ -5415,85 +5479,10 @@ function openFakturModal(pageKey, idx){
     }
     html += rincianBlockHtml;
 
-    // Ringkasan pasangan UM / DTH / AR dari baris Sumber Data
-    if(pageKey==='sumberData'){
-      html += '<div class="sfm-section-title">Status di Sumber Lain</div>';
-      html += '<div class="sfm-grid compact">';
-      // Field pendek (Uang Masuk/DTH tidak ada, Tgl UM, Nominal UM, Tgl DTH, Tgl AR, Sisa AR, Sumber AR)
-      // ditaruh sebaris; badge Posisi di Rekap AR didorong ke ujung kanan.
-      let fullRows = ''; // baris teks panjang (Keterangan ...) tampil di bawah, lebar penuh
-      if(!r.um) html += '<div><label>Uang Masuk</label><b style="color:#b91c1c">Tidak ada</b></div>';
-      if(!r.dth) html += '<div><label>DTH</label><b style="color:#b91c1c">Tidak ada</b></div>';
-      if(!r.ar) html += '<div><label>Rekap AR</label><b style="color:#b91c1c">Tidak ada</b></div>';
-      if(r.um){
-        html += '<div><label>Tgl UM</label><b>'+escScan(formatScanDate(r.um.tanggal))+'</b></div>';
-        html += '<div><label>Nominal UM</label><b>'+rupiahScan(r.um.nominal)+'</b></div>';
-        fullRows += '<div style="flex:1 1 100%"><label>Keterangan UM</label><b>'+escScan(r.um.keterangan||'-')+'</b></div>';
-      }
-      if(r.dth){
-        html += '<div><label>Tgl DTH</label><b>'+escScan(formatScanDate(r.dth.tanggal))+'</b></div>';
-        fullRows += '<div style="flex:1 1 100%"><label>Keterangan DTH</label><b>'+escScan(r.dth.keterangan||'-')+'</b></div>';
-      }
-      if(r.ar){
-        // Normalisasi posisi di Rekap AR: BELUM LUNAS / BAYAR TITIP / SUDAH LUNAS
-        // Sumber: kolom STATUS Rekap AR, fallback sisa vs nominal, lalu teks keterangan.
-        const rawSt = String(r.ar.status||'').trim();
-        const ketSt = String(r.ar.keterangan||'').trim();
-        const fullText = (rawSt + ' ' + ketSt).toUpperCase().replace(/\s+/g,' ');
-        let arPos = '';
-        let arPosCls = '';
-        
-        const _canonM = arCanonStatus(r.ar);
-        if(_canonM){ arPos=_canonM; arPosCls=({'SUDAH LUNAS':'lunas','BAYAR TITIP':'titip','BELUM LUNAS':'belum'})[_canonM]; }
-        // 1) Cek keyword SUDAH LUNAS / LUNAS pertama (prioritas tinggi)
-        else if(/\bSUDAH\s*LUNAS\b|\bLUNAS\b|\bPAID\b/i.test(fullText) && !/BELUM/i.test(fullText)){ arPos='SUDAH LUNAS'; arPosCls='lunas'; }
-        // 2) Cek keyword BAYAR TITIP / TITIP
-        else if(/BAYAR\s*TITIP|\bTITIP\b|\bPARTIAL\b|\bSEBAGIAN\b/i.test(fullText)){ arPos='BAYAR TITIP'; arPosCls='titip'; }
-        // 3) Cek keyword BELUM LUNAS
-        else if(/BELUM\s*LUNAS|BELUM\s*BAYAR|\bUNPAID\b/i.test(fullText)){ arPos='BELUM LUNAS'; arPosCls='belum'; }
-        // 4) Fallback: hitung dari NOMINAL vs SISA
-        else if(r.ar.sisa!=null){
-          const nom = Number(r.ar.nominal)||0;
-          const sisa = Number(r.ar.sisa);
-          if(sisa<=0){ arPos='SUDAH LUNAS'; arPosCls='lunas'; }
-          else if(nom>0 && sisa<nom){ arPos='BAYAR TITIP'; arPosCls='titip'; }
-          else { arPos='BELUM LUNAS'; arPosCls='belum'; }
-        }
-        // 5) Jika ar.status ada tp tidak match keyword
-        else if(rawSt && !/^\s*$/.test(rawSt)){
-          if(/lunas/i.test(rawSt)){ arPos='SUDAH LUNAS'; arPosCls='lunas'; }
-          else if(/titip/i.test(rawSt)){ arPos='BAYAR TITIP'; arPosCls='titip'; }
-          else { arPos = rawSt.toUpperCase(); arPosCls = 'belum'; }
-        }
-        // 6) Default fallback
-        else { arPos = 'BELUM LUNAS'; arPosCls = 'belum'; }
-        
-        const posColors = {
-          belum: {bg:'#fecaca', fg:'#b91c1c', bd:'#f87171'},
-          titip: {bg:'#fef3c7', fg:'#b45309', bd:'#fcd34d'},
-          lunas: {bg:'#dbeafe', fg:'#1d4ed8', bd:'#93c5fd'}
-        };
-        const pc = posColors[arPosCls] || posColors.belum;
-        html += '<div><label>Tgl AR</label><b>'+escScan(formatScanDate(r.ar.tanggal))+'</b></div>';
-        if(r.ar.sisa!=null){
-          html += '<div><label>Sisa AR</label><b>'+rupiahScan(r.ar.sisa)+'</b></div>';
-        }
-        // Nominal AR hanya ditampilkan jika BEDA dari Sisa AR (mis. sudah ada bayar sebagian);
-        // kalau sama persis (belum ada pembayaran), tidak perlu ditampilkan dua kali.
-        if(r.ar.nominal!=null && r.ar.nominal!=='' && Number(r.ar.nominal)!==Number(r.ar.sisa)){
-          html += '<div><label>Nominal AR</label><b>'+rupiahScan(r.ar.nominal)+'</b></div>';
-        }
-        if(r.ar.bayar!=null && Number(r.ar.bayar)>0){
-          html += '<div><label>Sudah Dibayar (AR)</label><b>'+rupiahScan(r.ar.bayar)+'</b></div>';
-        }
-        if(r.ar.sumber){
-          html += '<div><label>Sumber AR</label><b>'+escScan(r.ar.sumber)+'</b></div>';
-        }
-        html += '<div style="margin-left:auto;align-self:center"><label>Posisi di Rekap AR</label><b><span style="display:inline-block;background:'+pc.bg+';color:'+pc.fg+';border:1px solid '+pc.bd+';padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em">'+escScan(arPos)+'</span></b></div>';
-        fullRows += '<div style="flex:1 1 100%"><label>Keterangan dari Rekap AR</label><b>'+escScan(r.ar.keterangan||'-')+'</b></div>';
-      }
-      html += fullRows;
+    // Sumber Data: tutup kotak Data Penjualan, lalu tampilkan Data Uang Masuk lengkap
+    if(pageKey==='sumberData' && r._sdRow){
       html += '</div>';
+      html += sdModalUmHtml(r._sdRow);
     }
 
     body.innerHTML = html;
