@@ -34,7 +34,6 @@ main.wrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden
 #result{flex:1;min-height:0;display:flex;flex-direction:column;margin:6px 0 0 !important;padding:0 !important}
 #table{flex:1;min-height:0;display:flex;flex-direction:column}
 #table .view{flex:1;min-height:0;display:flex;flex-direction:column}
-#s1cardWrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .ringkasan-wrap{flex:1;min-height:0}
 .vfoot{width:100%;min-width:1100px;font-size:12px;border-collapse:collapse;table-layout:fixed}
 table{border-collapse:collapse;width:100%;min-width:1100px;font-size:12px}
@@ -120,62 +119,11 @@ tfoot td{background:#ffe699;font-weight:bold}
 .col-picker-menu label{display:block;padding:5px 8px;font-size:12px;cursor:pointer;border-radius:5px}
 .col-picker-menu label:hover{background:#f0f6ff}
 
-/* ===== VIEW MODE TOGGLE (Tabel / Kartu) ===== */
+/* ===== Minus button (was view-mode-toggle) ===== */
 .view-mode-toggle{display:inline-flex;gap:0;margin-left:6px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}
 .view-mode-toggle button{appearance:none;border:0;background:#fff;color:#475569;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer;line-height:1.25}
 .view-mode-toggle button:hover{background:#f0f6ff;color:#1f4e78}
-.view-mode-toggle button.active{background:#1f4e78;color:#fff}
 .view-mode-toggle.hidden{display:none}
-
-/* ===== CARD VIEW (satu kartu = satu faktur) ===== */
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:6px 2px 14px;max-height:none;flex:1;min-height:0;overflow:auto}
-.faktur-card{
-  background:#fff;border:1px solid #dce4f0;border-radius:14px;padding:11px 14px;
-  box-shadow:0 2px 8px rgba(15,23,42,.06);display:flex;flex-direction:column;gap:6px;
-  transition:box-shadow .15s,transform .15s;
-}
-.faktur-card:hover{box-shadow:0 6px 18px rgba(31,78,120,.14);transform:translateY(-1px)}
-.fc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.fc-faktur{font-weight:800;font-size:14px;color:#1f4e78;letter-spacing:.01em;line-height:1.2}
-.fc-tgl{font-size:12px;color:#64748b;white-space:nowrap;font-weight:500}
-.fc-bayar{
-  display:inline-block;flex:0 0 auto;padding:2px 12px;border-radius:999px;
-  font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
-}
-.fc-bayar.tempo{background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
-.fc-bayar.cash{background:#ccfbf1;color:#0f766e;border:1px solid #5eead4}
-.fc-bayar.other{background:#e2e8f0;color:#475569;border:1px solid #cbd5e1}
-.fc-party{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#334155;margin-top:1px}
-.fc-party-left{display:flex;flex-wrap:wrap;gap:4px 14px;min-width:0}
-.fc-party b{color:#0f172a;font-weight:700}
-.fc-party .lbl{color:#94a3b8;font-weight:600;font-size:11px;margin-right:4px}
-.fc-lines{display:flex;flex-direction:column;gap:4px;margin-top:3px}
-.fc-line{
-  display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;
-  background:#f8fafc;border:1px solid #e8eef5;border-radius:8px;padding:5px 10px;
-  font-size:12px;
-}
-.fc-line .prod{font-weight:700;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fc-line .qty{color:#64748b;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fc-line .amt{color:#0f172a;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
-.fc-foot{
-  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
-  margin-top:4px;padding-top:8px;border-top:1px solid #e2e8f0;
-}
-.fc-foot .blk{display:flex;flex-direction:column;gap:2px}
-.fc-foot .blk.right{text-align:right;align-items:flex-end}
-.fc-foot .lab{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
-.fc-foot .nominal{font-size:12.5px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}
-.fc-foot .profit{font-size:12.5px;font-weight:800;color:#16a34a;font-variant-numeric:tabular-nums}
-.fc-foot .profit.neg{color:#dc2626}
-.fc-cust-name{font-size:14px;font-weight:800;color:#0f172a;margin-top:1px;line-height:1.2}
-.fc-alamat{font-size:11.5px;color:#64748b;line-height:1.25}
-.card-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 4px;font-size:12px;color:#475569}
-.card-pager button{appearance:none;border:1px solid #cbd5e1;background:#fff;color:#1e293b;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
-.card-pager button:hover:not(:disabled){background:#f0f6ff;border-color:#5b9bd5}
-.card-pager button:disabled{opacity:.4;cursor:not-allowed}
-.card-empty{text-align:center;color:#94a3b8;padding:40px 12px;font-size:13px}
-
 
 /* ===== RINGKASAN (sub-tab) ===== */
 .ringkasan-wrap{display:flex;flex-direction:column;gap:12px;padding:4px 2px 16px;max-height:none;overflow:auto;flex:1;min-height:0}
@@ -287,31 +235,9 @@ html[data-theme="dark"] th{background:#1e3a5f;border-color:#334155}
 html[data-theme="dark"] td{border-color:#334155;color:#e2e8f0}
 html[data-theme="dark"] tfoot td{background:#422006;color:#fef3c7}
 html[data-theme="dark"] .tablebox{background:#0f172a}
-html[data-theme="dark"] .faktur-card{background:#1e293b;border-color:#334155;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-html[data-theme="dark"] .fc-faktur{color:#60a5fa}
-html[data-theme="dark"] .fc-tgl{color:#94a3b8}
-html[data-theme="dark"] .fc-bayar.tempo{background:#78350f;color:#fcd34d;border-color:#b45309}
-html[data-theme="dark"] .fc-bayar.cash{background:#134e4a;color:#5eead4;border-color:#0f766e}
-html[data-theme="dark"] .fc-bayar.other{background:#334155;color:#cbd5e1;border-color:#475569}
-html[data-theme="dark"] .fc-party{color:#cbd5e1}
-html[data-theme="dark"] .fc-party b{color:#f1f5f9}
-html[data-theme="dark"] .fc-party .lbl{color:#64748b}
-html[data-theme="dark"] .fc-cust-name{color:#f1f5f9}
-html[data-theme="dark"] .fc-alamat{color:#94a3b8}
-html[data-theme="dark"] .fc-line{background:#0f172a;border-color:#334155}
-html[data-theme="dark"] .fc-line .prod{color:#e2e8f0}
-html[data-theme="dark"] .fc-line .qty{color:#94a3b8}
-html[data-theme="dark"] .fc-line .amt{color:#f1f5f9}
-html[data-theme="dark"] .fc-foot{border-top-color:#334155}
-html[data-theme="dark"] .fc-foot .lab{color:#64748b}
-html[data-theme="dark"] .fc-foot .nominal{color:#f1f5f9}
-html[data-theme="dark"] .fc-foot .profit{color:#4ade80}
-html[data-theme="dark"] .fc-foot .profit.neg{color:#f87171}
 html[data-theme="dark"] .view-mode-toggle{border-color:#475569}
 html[data-theme="dark"] .view-mode-toggle button{background:#1e293b;color:#94a3b8}
-html[data-theme="dark"] .view-mode-toggle button.active{background:#2563eb;color:#fff}
 html[data-theme="dark"] .view-mode-toggle button:hover{background:#1e3a5f;color:#e0f2fe}
-html[data-theme="dark"] .card-pager button{background:#1e293b;border-color:#475569;color:#e2e8f0}
 html[data-theme="dark"] .dd-toggle{background:#1e293b;color:#93c5fd}
 html[data-theme="dark"] .dd-menu{background:#1e293b;color:#e2e8f0}
 html[data-theme="dark"] .menu-title{color:#93c5fd;border-bottom-color:#334155}
@@ -342,9 +268,8 @@ html[data-theme="dark"] .subdd-menu button.on{background:#2563eb;color:#fff}
 /* ===== Faktur: pengelompokan, minus, BATAL ===== */
 .vrow.gstart td{border-top:2px solid #94a3b8}
 .vrow.rb-neg td.num{color:#dc2626}
-.vrow.rb-struck td,.fc-line.rb-struck{text-decoration:line-through;color:#94a3b8!important;background:rgba(148,163,184,.14)}
+.vrow.rb-struck td{text-decoration:line-through;color:#94a3b8!important;background:rgba(148,163,184,.14)}
 .vrow.rb-struck td .rb-tag{display:inline-block;text-decoration:none;background:#dc2626;color:#fff;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700}
-.fc-line.rb-struck{opacity:.65}
 .view-mode-toggle button.mm-open{color:#b45309}
 .view-mode-toggle button.mm-open.has{background:#f59e0b;color:#fff}
 .mm-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:10px}
@@ -442,9 +367,7 @@ html[data-theme="dark"] .vrow.gstart td{border-top-color:#64748b}
       <button class="tab-orig active" onclick="show('s0',this)">Transaksi</button>
       <button type="button" class="tab-orig" onclick="show('s1',this)">Penjualan / Faktur</button>
       <div class="subdd" id="subDd"><button type="button" class="subdd-btn" onclick="toggleSubDd(event)"><span id="subDdLabel">Transaksi</span><span class="chev">▼</span></button><div class="subdd-menu" id="subDdMenu"></div></div>
-      <div class="view-mode-toggle hidden" id="viewModeToggle" title="Mode tampilan Penjualan / Faktur">
-        <button type="button" id="btnViewTable" class="active" onclick="setS1ViewMode('table')">📋 Tabel</button>
-        <button type="button" id="btnViewCard" onclick="setS1ViewMode('card')">🃏 Kartu</button>
+      <div class="view-mode-toggle hidden" id="viewModeToggle" title="Deteksi nilai minus">
         <button type="button" id="btnMinus" class="mm-open" onclick="openMinusModal()" title="Deteksi nilai minus / transaksi BATAL">⚠ Minus <span id="minusCount"></span></button>
       </div>
       <div class="filter-picker" id="filterPicker">
@@ -500,10 +423,7 @@ html[data-theme="dark"] .vrow.gstart td{border-top-color:#64748b}
       <div id="panel_s1" class="view" style="display:none">
         <div class="tablebox" id="s1box"></div>
         <div class="vfootwrap" id="s1footwrap"><table class="vfoot" id="s1foot"></table></div>
-        <div id="s1cardWrap" style="display:none">
-          <div class="card-grid" id="s1cardGrid"></div>
-          <div class="card-pager" id="s1cardPager"></div>
-        </div>
+
       </div>
       <div id="panel_x" class="view" style="display:none"><div class="tablebox" id="xbox"></div></div>
     </div>
@@ -1606,11 +1526,6 @@ function show(t, b){
     rebuildFakturNominalMap();
     const k = s1Key();
     if (s1KeyBuilt !== k){ buildPanelS1(); s1KeyBuilt = k; }
-    const btnT = document.getElementById('btnViewTable');
-    const btnC = document.getElementById('btnViewCard');
-    if (btnT) btnT.classList.toggle('active', s1ViewMode === 'table');
-    if (btnC) btnC.classList.toggle('active', s1ViewMode === 'card');
-    applyS1ViewMode();
   } else {
     if (p0) p0.style.display = 'flex';
     if (cp) cp.style.display = 'block';
@@ -1726,8 +1641,7 @@ function buildPanelS1(){
     };
   }
   box.scrollTop = 0;
-  if (typeof applyS1ViewMode === 'function') applyS1ViewMode();
-  else s1Render();
+  s1Render();
 }
 
 function s1Render(){
@@ -1749,140 +1663,6 @@ function s1Render(){
   for (let i = 0; i < cnt; i++) html += s1RowCache[top + i];
   html += '<tr class="vspace" style="height:' + padBot + 'px"><td colspan="' + C + '"></td></tr>';
   tb.innerHTML = html;
-}
-
-
-/* ===== Mode tampilan Tabel / Kartu untuk Penjualan / Faktur ===== */
-let s1ViewMode = (function(){ try { return localStorage.getItem('penjualan_s1_view') || 'table'; } catch(e){ return 'table'; } })();
-let s1CardPage = 1;
-const S1_CARD_PAGE_SIZE = 24;
-
-function setS1ViewMode(mode){
-  s1ViewMode = mode === 'card' ? 'card' : 'table';
-  try { localStorage.setItem('penjualan_s1_view', s1ViewMode); } catch(e){}
-  const btnT = document.getElementById('btnViewTable');
-  const btnC = document.getElementById('btnViewCard');
-  if (btnT) btnT.classList.toggle('active', s1ViewMode === 'table');
-  if (btnC) btnC.classList.toggle('active', s1ViewMode === 'card');
-  applyS1ViewMode();
-}
-
-function applyS1ViewMode(){
-  const box = document.getElementById('s1box');
-  const foot = document.getElementById('s1footwrap');
-  const cardWrap = document.getElementById('s1cardWrap');
-  if (!box || !cardWrap) return;
-  if (s1ViewMode === 'card'){
-    box.style.display = 'none';
-    if (foot) foot.style.display = 'none';
-    cardWrap.style.display = 'flex';
-    s1CardPage = 1;
-    renderS1Cards();
-  } else {
-    box.style.display = '';
-    if (foot) foot.style.display = '';
-    cardWrap.style.display = 'none';
-    s1Render();
-  }
-}
-
-function renderS1Cards(){
-  const grid = document.getElementById('s1cardGrid');
-  const pager = document.getElementById('s1cardPager');
-  if (!grid) return;
-  const rows = s1Rows || [];
-  if (!rows.length){
-    grid.innerHTML = '<div class="card-empty">Tidak ada data untuk ditampilkan.</div>';
-    if (pager) pager.innerHTML = '';
-    return;
-  }
-  /* Group by No. Faktur (urutan pertama muncul) */
-  const groups = [];
-  const map = Object.create(null);
-  for (let i = 0; i < rows.length; i++){
-    const x = rows[i];
-    const nf = String(x['No. Faktur'] ?? '').trim() || ('__row_' + i);
-    if (!map[nf]){
-      map[nf] = {
-        faktur: nf.startsWith('__row_') ? '—' : nf,
-        tanggal: x.Tanggal,
-        sales: String(x.Sales || '').trim(),
-        customer: String(x.Customer || '').trim(),
-        alamat: String(x.Alamat || '').trim(),
-        bayar: String(x.Pembayaran || '').trim(),
-        lines: [],
-        nominal: 0,
-        profit: 0
-      };
-      groups.push(map[nf]);
-    }
-    const g = map[nf];
-    const total = N(x.Total);
-    const hpp = N(x.Jumlah) * N(x['Harga Beli']);
-    g.lines.push({
-      produk: String(x.Produk || '').trim() || '—',
-      qty: N(x.Jumlah),
-      satuan: String(x.Satuan || '').trim(),
-      total: total,
-      batal: !!x._b
-    });
-    if (!x._b){ g.nominal += total; g.profit += (total - hpp); }
-    if (!g.sales && x.Sales) g.sales = String(x.Sales).trim();
-    if (!g.customer && x.Customer) g.customer = String(x.Customer).trim();
-    if (!g.alamat && x.Alamat) g.alamat = String(x.Alamat).trim();
-    if (!g.bayar && x.Pembayaran) g.bayar = String(x.Pembayaran).trim();
-    if (!g.tanggal && x.Tanggal) g.tanggal = x.Tanggal;
-  }
-
-  const n = groups.length;
-  const totalPages = Math.max(1, Math.ceil(n / S1_CARD_PAGE_SIZE));
-  if (s1CardPage > totalPages) s1CardPage = totalPages;
-  if (s1CardPage < 1) s1CardPage = 1;
-  const start = (s1CardPage - 1) * S1_CARD_PAGE_SIZE;
-  const end = Math.min(n, start + S1_CARD_PAGE_SIZE);
-
-  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  let htmlc = '';
-  for (let i = start; i < end; i++){
-    const g = groups[i];
-    const bayarU = (g.bayar || '').toUpperCase();
-    let bayarCls = 'other';
-    if (bayarU.indexOf('TEMPO') >= 0 || bayarU.indexOf('PIUTANG') >= 0) bayarCls = 'tempo';
-    else if (bayarU.indexOf('CASH') >= 0 || bayarU.indexOf('TUNAI') >= 0) bayarCls = 'cash';
-    const bayarLabel = g.bayar || '—';
-    const profitCls = g.profit < 0 ? 'profit neg' : 'profit';
-    let linesHtml = g.lines.map(function(ln){
-      const qtyTxt = ln.qty + (ln.satuan ? ' ' + esc(ln.satuan) : '');
-      return '<div class="fc-line' + (ln.batal ? ' rb-struck' : '') + '"><span class="prod" title="' + esc(ln.produk) + '">' + esc(ln.produk) + '</span>'
-        + '<span class="qty">' + qtyTxt + '</span>'
-        + '<span class="amt">' + rp(ln.total) + '</span></div>';
-    }).join('');
-    htmlc += '<div class="faktur-card">'
-      + '<div class="fc-head"><span class="fc-faktur">' + esc(g.faktur) + '</span><span class="fc-tgl">' + fmtTgl(g.tanggal) + '</span></div>'
-      + '<div class="fc-party">'
-      + '<span class="fc-party-left">'
-      + (g.sales ? '<span><span class="lbl">Sales</span> <b>' + esc(g.sales) + '</b></span>' : '')
-      + (g.customer ? '<span><span class="lbl">Cust</span> <b>' + esc(g.customer) + '</b></span>' : '')
-      + '</span>'
-      + '<span class="fc-bayar ' + bayarCls + '">' + esc(bayarLabel) + '</span>'
-      + '</div>'
-      + (g.alamat ? '<div class="fc-alamat">' + esc(g.alamat) + '</div>' : '')
-      + '<div class="fc-lines">' + linesHtml + '</div>'
-      + '<div class="fc-foot">'
-      + '<div class="blk"><span class="lab">Nominal</span><span class="nominal">' + rp(g.nominal) + '</span></div>'
-      + '<div class="blk right"><span class="lab">Profit</span><span class="' + profitCls + '">' + rp(g.profit) + '</span></div>'
-      + '</div>'
-      + '</div>';
-  }
-  grid.innerHTML = htmlc;
-  if (pager){
-    pager.innerHTML = '<span>Menampilkan ' + (start+1) + '–' + end + ' dari ' + n + ' faktur</span>'
-      + '<span style="display:flex;gap:6px;align-items:center">'
-      + '<button type="button" ' + (s1CardPage<=1?'disabled':'') + ' onclick="s1CardPage--;renderS1Cards()">‹ Prev</button>'
-      + '<span>Hal ' + s1CardPage + ' / ' + totalPages + '</span>'
-      + '<button type="button" ' + (s1CardPage>=totalPages?'disabled':'') + ' onclick="s1CardPage++;renderS1Cards()">Next ›</button>'
-      + '</span>';
-  }
 }
 
 
