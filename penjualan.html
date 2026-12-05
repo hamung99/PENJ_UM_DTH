@@ -1497,11 +1497,12 @@ let s1KeyBuilt = '', s1RowCache = null, s1FootHtml = '', s1Cols = '';
 let fakturNominalMap = Object.create(null);
 
 const FAKTUR_COLS = [
-  {k:'no',label:'NO'},{k:'tgl',label:'TANGGAL'},{k:'faktur',label:'NO. FAKTUR'},
-  {k:'sales',label:'SALES'},{k:'produk',label:'PRODUK'},{k:'qty',label:'QTY'},{k:'satuan',label:'SATUAN'},
+  {k:'tgl',label:'TANGGAL'},{k:'faktur',label:'NO. FAKTUR'},{k:'sales',label:'SALES'},
+  {k:'kategori',label:'KATEGORI'},{k:'customer',label:'CUSTOMER'},{k:'alamat',label:'ALAMAT'},
+  {k:'bayar',label:'PEMBAYARAN'},{k:'nominal',label:'NOMINAL FAKTUR'},
+  {k:'produk',label:'PRODUK'},{k:'qty',label:'QTY'},{k:'satuan',label:'SATUAN'},
   {k:'hjual',label:'HARGA JUAL'},{k:'disc',label:'DISC'},{k:'total',label:'TOTAL'},
-  {k:'nominal',label:'NOMINAL FAKTUR'},{k:'customer',label:'CUSTOMER'},{k:'alamat',label:'ALAMAT'},
-  {k:'bayar',label:'PEMBAYARAN'},{k:'kdcustomer',label:'KODE CUSTOMER'},{k:'profit',label:'PROFIT PER FAKTUR'}
+  {k:'kdcustomer',label:'KODE CUSTOMER'},{k:'profit',label:'PROFIT PER FAKTUR'}
 ];
 const numId = x => Math.round(N(x)).toLocaleString('id-ID');
 
@@ -1557,7 +1558,7 @@ function buildS1RowCache(){
   for (let i = 0; i < n; i++){
     const x = arr[i];
     const nf = String(x['No. Faktur'] ?? '').trim();
-    // Data faktur (tanggal, no faktur, sales, bayar, customer, alamat) hanya di baris PERTAMA tiap faktur
+    // Data faktur (tanggal, no faktur, sales, bayar, customer, alamat, nominal, profit, kd) hanya di baris PERTAMA tiap faktur
     const isFirst = !nf || nf !== prevNf;
     prevNf = nf;
     const hasNom = Object.prototype.hasOwnProperty.call(fakturNominalMap, nf);
@@ -1568,7 +1569,7 @@ function buildS1RowCache(){
           nominalCell = numId(fakturNominalMap[nf]);
           profitCell = numId(fakturProfitMap[nf] || 0);
         } else {
-          nominalCell = '<span class="rb-tag">BATAL</span>';   // seluruh item faktur ini BATAL
+          nominalCell = '<span class="rb-tag">BATAL</span>';
         }
       }
     } else if (!x._b){
@@ -1576,30 +1577,31 @@ function buildS1RowCache(){
       profitCell = numId(N(x.Total) - N(x.Jumlah) * N(x['Harga Beli']));
     }
     const neg = !x._b && (N(x.Total) < 0 || N(x.Jumlah) < 0);
-    /* Urutan kolom sesuai layout: NO TANGGAL NO.FAKTUR SALES PRODUK QTY SATUAN HARGA JUAL DISC TOTAL NOMINAL FAKTUR CUSTOMER ALAMAT PEMBAYARAN KODE CUSTOMER PROFIT PER FAKTUR */
+    const kategori = isFitriProduct(x.Produk) ? 'Minyak' : 'Rupa Rupa';
+    /* Urutan: TANGGAL NO.FAKTUR SALES KATEGORI CUSTOMER ALAMAT PEMBAYARAN NOMINAL FAKTUR PRODUK QTY SATUAN HARGA JUAL DISC TOTAL KODE CUSTOMER PROFIT PER FAKTUR */
     const cells = [
-      i+1,
       isFirst ? fmtTgl(x.Tanggal) : '',
       isFirst ? nf : '',
       isFirst ? (x.Sales || '') : '',
+      kategori,
+      isFirst ? (x.Customer || '') : '',
+      isFirst ? (x.Alamat || '') : '',
+      isFirst ? (x.Pembayaran || '') : '',
+      nominalCell,
       x.Produk || '',
       N(x.Jumlah),
       x.Satuan || '',
       numId(N(x['Harga Jual'])),
       numId(N(x.Discount)),
       numId(N(x.Total)),
-      nominalCell,
-      isFirst ? (x.Customer || '') : '',
-      isFirst ? (x.Alamat || '') : '',
-      isFirst ? (x.Pembayaran || '') : '',
       isFirst ? (x['Kd Customer'] || '') : '',
       profitCell
     ];
     const cls = 'vrow' + (isFirst && i > 0 ? ' gstart' : '') + (x._b ? ' rb-struck' : '') + (neg ? ' rb-neg' : '');
     s1RowCache[i] = '<tr class="' + cls + '">' + cells.map((v,ci) => {
-      const num = (ci===5 || (ci>=7 && ci<=10) || ci===15);
-      const bold = (ci===10 || ci===15);
-      return '<td class="' + (num?'num':'') + '"' + (ci===2 ? ' style="white-space:nowrap"' : bold ? ' style="font-weight:700"' : '') + '>' + (v==null||v===''?'':v) + '</td>';
+      const num = (ci===7 || ci===9 || (ci>=11 && ci<=13) || ci===15);
+      const bold = (ci===7 || ci===15);
+      return '<td class="' + (num?'num':'') + '"' + (ci===1 ? ' style="white-space:nowrap"' : bold ? ' style="font-weight:700"' : '') + '>' + (v==null||v===''?'':v) + '</td>';
     }).join('') + '</tr>';
   }
 }
@@ -1616,9 +1618,10 @@ function buildPanelS1(){
     const nf = String(x['No. Faktur']??'').trim();
     if (nf && !seen[nf]){ seen[nf]=1; sumNom += (fakturNominalMap[nf]||0); sumProf += (fakturProfitMap[nf]||0); }
   });
-  const totCells = ['TOTAL','','','','',sumQty,'','','',numId(sumLine),numId(sumNom),'','','','',numId(sumProf)];
-  s1FootHtml = totCells.map((v,ci) => '<td class="' + ((ci===5||ci===9||ci===10||ci===15)?'num':'') + '">' + v + '</td>').join('');
-  const widths = [36,78,130,72,120,42,52,90,72,95,115,110,120,95,100,110];
+  /* TANGGAL NO.FAKTUR SALES KATEGORI CUSTOMER ALAMAT PEMBAYARAN NOMINAL PRODUK QTY SATUAN HJUAL DISC TOTAL KD PROFIT */
+  const totCells = ['TOTAL','','','','','','',numId(sumNom),'',sumQty,'','','',numId(sumLine),'',numId(sumProf)];
+  s1FootHtml = totCells.map((v,ci) => '<td class="' + ((ci===7||ci===9||ci===13||ci===15)?'num':'') + '">' + v + '</td>').join('');
+  const widths = [90,130,72,90,120,150,95,115,130,50,60,95,72,100,110,115];
   s1Cols = widths.map(w => '<col style="width:'+w+'px">').join('');
   box.innerHTML = '<table style="table-layout:fixed;contain:layout style"><colgroup>' + s1Cols + '</colgroup><thead><tr>' + head + '</tr></thead><tbody id="s1tbody"></tbody></table>';
   const ft = document.getElementById('s1foot');
@@ -1853,40 +1856,44 @@ function saveExcelFaktur(){
   materialisedRows.forEach((x, i) => {
     const nf = String(x['No. Faktur'] ?? '').trim();
     let nominal = '', profit = '';
+    let isFirst = false;
     if (nf){
       if (!firstOfFaktur[nf]){
         firstOfFaktur[nf] = true;
+        isFirst = true;
         nominal = fakturNominalMap[nf] || N(x.Total);
         profit = fakturProfitMap[nf] || 0; sumProf += profit;
         if (!seenNom[nf]){ seenNom[nf]=1; sumNom += N(nominal); }
       }
     } else {
+      isFirst = true;
       nominal = N(x.Total);
       profit = N(x.Total) - N(x.Jumlah) * N(x['Harga Beli']); sumProf += profit;
       sumNom += N(nominal);
     }
     sumQty += N(x.Jumlah);
     sumLine += N(x.Total);
+    const kategori = isFitriProduct(x.Produk) ? 'Minyak' : 'Rupa Rupa';
     rows.push([
-      i+1,
-      fmtTgl(x.Tanggal),
-      nf,
-      x.Sales || '',
+      isFirst ? fmtTgl(x.Tanggal) : '',
+      isFirst ? nf : '',
+      isFirst ? (x.Sales || '') : '',
+      kategori,
+      isFirst ? (x.Customer || '') : '',
+      isFirst ? (x.Alamat || '') : '',
+      isFirst ? (x.Pembayaran || '') : '',
+      isFirst && nominal !== '' ? N(nominal) : '',
       x.Produk || '',
       N(x.Jumlah),
       x.Satuan || '',
       N(x['Harga Jual']),
       N(x.Discount),
       N(x.Total),
-      nominal === '' ? '' : N(nominal),
-      x.Customer || '',
-      x.Alamat || '',
-      x.Pembayaran || '',
-      x['Kd Customer'] || '',
-      profit === '' ? '' : N(profit)
+      isFirst ? (x['Kd Customer'] || '') : '',
+      isFirst && profit !== '' ? N(profit) : ''
     ]);
   });
-  const totalRow = ['TOTAL','','','','',sumQty,'','','',sumLine,sumNom,'','','','',sumProf];
+  const totalRow = ['TOTAL','','','','','','',sumNom,'',sumQty,'','','',sumLine,'',sumProf];
   const w = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet([head, ...rows, totalRow]);
   XLSX.utils.book_append_sheet(w, ws, 'Penjualan_Faktur');
