@@ -138,18 +138,10 @@
   .app-frame-wrap iframe{
     flex:1;width:100%;height:100%;border:0;background:#fff;
   }
-
-  .loading{
-    display:flex;align-items:center;justify-content:center;height:100%;width:100%;
-    color:#64748b;font-size:14px;flex-direction:column;gap:10px;
-  }
-  .loading .spin{width:26px;height:26px;border:3px solid #cbd5e1;border-top-color:var(--primary);border-radius:50%;animation:rot .8s linear infinite}
   @keyframes rot{to{transform:rotate(360deg)}}
 
   /* ===== SCAN DATA ===== */
   .scan-wrap{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;padding:2px 10px 6px}
-  .scan-toolbar{display:flex;gap:4px;justify-content:center;align-items:center;margin:0 0 6px;flex-wrap:wrap}
-  .scan-action{display:flex;align-items:center;gap:6px}
   #btnScanData{appearance:none;border:1px solid #1e3a5f;background:#1e3a5f;color:#fff;padding:4px 12px;min-width:100px;height:28px;font-size:11.5px;font-weight:700;cursor:pointer;border-radius:5px;line-height:1.2;white-space:nowrap}
   #btnScanData:hover{background:#16304f;border-color:#16304f}
   #btnScanData:disabled{opacity:.55;cursor:wait}
@@ -218,20 +210,8 @@
     85%,98%{background-color:var(--bar-active)}
     100%{background-color:var(--bar-idle)}
   }
-  .kandidat-bar{
-    margin:0 0 8px;display:flex;flex-direction:column;gap:6px;
-  }
   .kandidat-bar-row, .scan-sub-toolbar{
     display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px;
-  }
-  .kandidat-bar-row .btn-export-excel,
-  .scan-sub-toolbar .btn-export-excel{
-    margin-left:auto;
-    height:28px;
-    padding:4px 12px;
-    border-radius:6px;
-    flex:0 0 auto;
-    font-size:11.5px;
   }
   .kandidat-bar-row select,
   .scan-sub-toolbar select{
@@ -258,44 +238,6 @@
   }
   .kandidat-bar-row input[type=search]:focus,
   .scan-sub-toolbar input[type=search]:focus{outline:none;border-color:#1e3a5f;box-shadow:0 0 0 2px rgba(30,58,95,.15)}
-  .kandidat-bar-hint{font-size:11.5px;color:#475569;line-height:1.4}
-  .kandidat-bar-hint b{color:#1e3a5f}
-  .kandidat-bar-row .btn-kandidat-reset{
-    appearance:none;border:1px solid #94a3b8;background:#fff;color:#475569;
-    padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;height:28px;
-    flex:0 0 auto;
-  }
-  .kandidat-bar-row .btn-kandidat-reset:hover{background:#f1f5f9}
-  .kandidat-bulk{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-    background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;padding:6px 10px;
-    font-size:12px;color:#7f1d1d;
-  }
-  .kandidat-bulk b{font-size:13px}
-  .btn-tandai-semua{
-    appearance:none;border:1px solid #b91c1c;background:#dc2626;color:#fff;
-    padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;
-  }
-  .btn-tandai-semua:hover{background:#b91c1c}
-  .kandidat-nol-bar{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-    background:#fff7ed;border:1px solid #fdba74;border-radius:6px;padding:6px 10px;
-    font-size:12px;color:#9a3412;margin:0 0 8px;
-  }
-  .kandidat-nol-bar b{font-size:13px}
-  .kandidat-nol-bar .btn-lihat-nol{
-    appearance:none;border:1px solid #c2410c;background:#ea580c;color:#fff;
-    padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;
-  }
-  .kandidat-nol-bar .btn-lihat-nol:hover{background:#c2410c}
-  .kandidat-nol-bar.active-view{background:#ffedd5;border-color:#f97316}
-  .scan-tabs{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
-  .scan-tabs button{
-    appearance:none;border:1px solid #cbd5e1;background:#fff;color:#334155;
-    padding:5px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;line-height:1.25;
-  }
-  .scan-tabs button:hover{background:#f0f6ff;border-color:#5b9bd5}
-  .scan-tabs button.active{background:#1f4e78;color:#fff;border-color:#1f4e78}
   .scan-panel{display:none;flex:1;min-height:0;border:none;border-radius:0;background:#fff;padding:0;overflow:hidden}
   .scan-panel.active{display:flex;flex-direction:column}
   .scan-meta-row{
@@ -304,7 +246,6 @@
     min-height:var(--hscan);
   }
   .scan-meta-row .scan-filters{flex:1 1 auto;min-width:0;align-items:center}
-  .scan-meta-row .scan-summary{margin-left:auto;justify-content:flex-end;flex-shrink:0}
 
   .scan-filters{
     display:flex;flex-wrap:nowrap;gap:4px 6px;align-items:center;
@@ -402,7 +343,6 @@
   /* Sub-toolbar Sumber Data: pencarian digabung di bar filter utama — jangan tampil baris kedua */
   #scan-sumber-data > .scan-sub-toolbar{display:none}
   #metaExportWrap{align-items:center;margin-left:auto;flex-shrink:0;display:flex;gap:6px;flex-wrap:wrap}
-  #metaExportWrap .btn-export-excel{height:28px;padding:4px 12px;font-size:11.5px;white-space:nowrap}
   .scan-gear-wrap{position:relative;display:inline-flex;align-items:center}
   .btn-scan-gear{
     appearance:none;width:28px;height:28px;padding:0;border-radius:5px;cursor:pointer;
@@ -420,8 +360,6 @@
   .scan-gear-menu.open{display:block}
   .scan-gear-menu .gear-menu-action{width:100%;justify-content:flex-start;margin:0 0 6px;box-sizing:border-box}
   .scan-gear-menu .gear-menu-action:last-child{margin-bottom:0}
-  .scan-gear-menu .btn-pen-um-kosong{height:32px}
-  .scan-gear-menu .btn-export-excel{height:32px}
 
   /* ===== MENU GERIGI SCAN (4 filter bergrup) ===== */
   .scan-gear-menu{min-width:270px;padding:6px 0}
@@ -487,7 +425,6 @@
   .scan-ringkasan{padding:12px 14px;overflow:auto;background:#fff}
   .ringkasan-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
   .ringkasan-title{font-size:15px;font-weight:800;color:#1e3a5f}
-  .ringkasan-subtitle{font-size:11px;color:#64748b;margin-top:2px}
   .ringkasan-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;margin-bottom:14px}
   .ringkasan-card{border:1px solid #dce4f0;border-radius:8px;background:#f8fafc;padding:10px 12px;min-height:68px;box-sizing:border-box}
   .ringkasan-card .rk-label{font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
@@ -503,7 +440,6 @@
   .ringkasan-empty{padding:35px 15px;text-align:center;color:#64748b;font-size:12px}
   html[data-theme="dark"] .scan-ringkasan{background:#0f172a;color:#e2e8f0}
   html[data-theme="dark"] .ringkasan-title{color:#93c5fd}
-  html[data-theme="dark"] .ringkasan-subtitle{color:#94a3b8}
   html[data-theme="dark"] .ringkasan-card{background:#1e293b;border-color:#334155}
   html[data-theme="dark"] .ringkasan-card .rk-label,html[data-theme="dark"] .ringkasan-card .rk-note{color:#94a3b8}
   html[data-theme="dark"] .ringkasan-card .rk-value{color:#f1f5f9}
@@ -522,142 +458,6 @@
   html[data-theme="dark"] .scan-gear-menu{
     background:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important;
   }
-  .btn-pen-um-kosong{
-    appearance:none;height:32px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;
-    border-radius:6px;white-space:nowrap;line-height:1.25;
-    border:1px solid #c2410c;background:#fff7ed;color:#9a3412;
-    transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
-  }
-  .btn-pen-um-kosong:hover{background:#ffedd5;border-color:#ea580c}
-  .btn-pen-um-kosong.active{
-    background:#ea580c;color:#fff;border-color:#c2410c;
-    box-shadow:0 0 0 2px rgba(234,88,12,.35);
-  }
-  .btn-pen-um-kosong .cnt{
-    display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;
-    font-size:11px;font-weight:800;background:rgba(0,0,0,.12);
-  }
-  .btn-pen-um-kosong.active .cnt{background:rgba(255,255,255,.25)}
-  html[data-theme="dark"] .btn-pen-um-kosong{
-    background:#3b2410!important;color:#d6a06a!important;border-color:#7c4a1e!important;
-  }
-  html[data-theme="dark"] .btn-pen-um-kosong:hover{background:#4a2e14!important}
-  html[data-theme="dark"] .btn-pen-um-kosong.active{
-    background:#9a3412!important;color:#ffedd5!important;border-color:#c2410c!important;
-  }
-  .scan-gear-menu .btn-pen-um-kosong-tempo{height:32px}
-  .btn-pen-um-kosong-tempo{
-    appearance:none;height:32px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;
-    border-radius:6px;white-space:nowrap;line-height:1.25;
-    border:1px solid #1d4ed8;background:#eff6ff;color:#1e3a8a;
-    transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
-  }
-  .btn-pen-um-kosong-tempo:hover{background:#dbeafe;border-color:#2563eb}
-  .btn-pen-um-kosong-tempo.active{
-    background:#2563eb;color:#fff;border-color:#1d4ed8;
-    box-shadow:0 0 0 2px rgba(37,99,235,.35);
-  }
-  .btn-pen-um-kosong-tempo .cnt{
-    display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;
-    font-size:11px;font-weight:800;background:rgba(0,0,0,.12);
-  }
-  .btn-pen-um-kosong-tempo.active .cnt{background:rgba(255,255,255,.25)}
-  html[data-theme="dark"] .btn-pen-um-kosong-tempo{
-    background:#152a52!important;color:#93c5fd!important;border-color:#1e40af!important;
-  }
-  html[data-theme="dark"] .btn-pen-um-kosong-tempo:hover{background:#1e3a6e!important}
-  html[data-theme="dark"] .btn-pen-um-kosong-tempo.active{
-    background:#1e3a8a!important;color:#dbeafe!important;border-color:#2563eb!important;
-  }
-  .scan-gear-menu .btn-pen-um-kosong-cash{height:32px}
-  .btn-pen-um-kosong-cash{
-    appearance:none;height:32px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;
-    border-radius:6px;white-space:nowrap;line-height:1.25;
-    border:1px solid #15803d;background:#f0fdf4;color:#166534;
-    transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
-  }
-  .btn-pen-um-kosong-cash:hover{background:#dcfce7;border-color:#16a34a}
-  .btn-pen-um-kosong-cash.active{
-    background:#16a34a;color:#fff;border-color:#15803d;
-    box-shadow:0 0 0 2px rgba(22,163,74,.35);
-  }
-  .btn-pen-um-kosong-cash .cnt{
-    display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;
-    font-size:11px;font-weight:800;background:rgba(0,0,0,.12);
-  }
-  .btn-pen-um-kosong-cash.active .cnt{background:rgba(255,255,255,.25)}
-  html[data-theme="dark"] .btn-pen-um-kosong-cash{
-    background:#0f2e1c!important;color:#86efac!important;border-color:#15803d!important;
-  }
-  html[data-theme="dark"] .btn-pen-um-kosong-cash:hover{background:#14532d!important}
-  html[data-theme="dark"] .btn-pen-um-kosong-cash.active{
-    background:#166534!important;color:#dcfce7!important;border-color:#16a34a!important;
-  }
-  .scan-gear-menu .btn-ar-titip{height:32px}
-  .btn-ar-titip{
-    appearance:none;height:32px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;
-    border-radius:6px;white-space:nowrap;line-height:1.25;
-    border:1px solid #b45309;background:#fef3c7;color:#92400e;
-    transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
-  }
-  .btn-ar-titip:hover{background:#fde68a;border-color:#d97706}
-  .btn-ar-titip.active{
-    background:#d97706;color:#fff;border-color:#b45309;
-    box-shadow:0 0 0 2px rgba(217,119,6,.35);
-  }
-  .btn-ar-titip .cnt{
-    display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;
-    font-size:11px;font-weight:800;background:rgba(0,0,0,.12);
-  }
-  .btn-ar-titip.active .cnt{background:rgba(255,255,255,.25)}
-  html[data-theme="dark"] .btn-ar-titip{
-    background:#451a03!important;color:#fcd34d!important;border-color:#b45309!important;
-  }
-  html[data-theme="dark"] .btn-ar-titip:hover{background:#78350f!important}
-  html[data-theme="dark"] .btn-ar-titip.active{
-    background:#d97706!important;color:#fffbeb!important;border-color:#f59e0b!important;
-  }
-  .scan-gear-menu .btn-pen-kosong-semua{height:32px}
-  .btn-pen-kosong-semua{
-    appearance:none;height:32px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;
-    border-radius:6px;white-space:nowrap;line-height:1.25;
-    border:1px solid #b91c1c;background:#fef2f2;color:#991b1b;
-    transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
-  }
-  .btn-pen-kosong-semua:hover{background:#fee2e2;border-color:#dc2626}
-  .btn-pen-kosong-semua.active{
-    background:#dc2626;color:#fff;border-color:#b91c1c;
-    box-shadow:0 0 0 2px rgba(220,38,38,.35);
-  }
-  .btn-pen-kosong-semua .cnt{
-    display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;
-    font-size:11px;font-weight:800;background:rgba(0,0,0,.12);
-  }
-  .btn-pen-kosong-semua.active .cnt{background:rgba(255,255,255,.25)}
-  html[data-theme="dark"] .btn-pen-kosong-semua{
-    background:#450a0a!important;color:#fecaca!important;border-color:#7f1d1d!important;
-  }
-  html[data-theme="dark"] .btn-pen-kosong-semua:hover{background:#7f1d1d!important}
-  html[data-theme="dark"] .btn-pen-kosong-semua.active{
-    background:#b91c1c!important;color:#fef2f2!important;border-color:#dc2626!important;
-  }
-  .scan-export-row{display:flex;justify-content:flex-end;margin:0 0 8px}
-  .btn-export-excel{
-    appearance:none;border:1px solid #15803d;background:#16a34a;color:#fff;
-    padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;border-radius:6px;
-    line-height:1.25;display:inline-flex;align-items:center;gap:6px;
-  }
-  .btn-export-excel:hover{background:#15803d}
-  .btn-export-excel:disabled{opacity:.55;cursor:wait}
-  .scan-summary{display:flex;gap:6px;flex-wrap:wrap;margin:0;align-items:stretch}
-  .scan-summary.hidden{display:none}
-  .scan-summary .card{
-    border:1px solid #dce4f0;border-radius:6px;padding:4px 10px;background:#f8fafc;
-    min-width:110px;display:flex;flex-direction:column;justify-content:center;height:32px;box-sizing:content-box;
-  }
-  .scan-summary small{display:block;color:#64748b;font-size:9px;letter-spacing:.02em;line-height:1.1}
-  .scan-summary b{font-size:13px;color:#172033;line-height:1.15}
-  .scan-table-wrap{flex:1;min-height:0;overflow:auto;border:1px solid #dce4f0;border-radius:6px}
   .scan-table-wrap-multi{flex:1;min-height:0;overflow:auto;border:1px solid #dce4f0;border-radius:6px}
   /* Hemat layout/paint baris di luar viewport (tabel panjang) */
   .scan-table tbody tr,
@@ -857,7 +657,6 @@
   html[data-theme="dark"] #scanFakturModal .uma-cmp tr.mid td{background:#3a2a08}
   html[data-theme="dark"] #scanFakturModal .uma-list{color:#cbd5e1}
   html[data-theme="dark"] #scanFakturModal .uma-sug{background:#052e16;border-color:#166534;color:#bbf7d0}
-  .btn-um-mismatch.active{background:#b91c1c!important;color:#fff!important;border-color:#b91c1c!important}
 
 
   /* Sub-tab SCAN DATA (Sumber Data) */
@@ -871,7 +670,6 @@
   html[data-theme="dark"] .btn-sub-tab.active{background:#0f766e;color:#ecfdf5;border-color:#14b8a6}
   /* Umpan balik visual tombol "Sumber Data" agar terasa bisa diklik */
   #btnSumberTab:active{transform:translateY(1px)}
-  #btnSumberTab.st-nudge{box-shadow:0 0 0 3px rgba(245,158,11,.40);animation:stNudge 1.6s ease-in-out infinite}
   @keyframes stNudge{0%,100%{box-shadow:0 0 0 3px rgba(245,158,11,.40)}50%{box-shadow:0 0 0 6px rgba(245,158,11,.12)}}
   /* Tombol aksi cepat di dalam pesan kosong panel */
   .scan-empty .btn-scan-now{
@@ -881,7 +679,6 @@
   .scan-empty .btn-scan-now:hover{background:#115e59;border-color:#115e59}
 
   /* Stempel miring hanya untuk konteks non-tabel; di tabel pakai pill ringkas */
-  .scan-stamp-lunas{display:inline-block;padding:2px 12px;border:3px double #c0392b;border-radius:5px;color:#c0392b;font-weight:400;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;transform:rotate(-7deg);background:rgba(192,57,43,0.04)}
   .scan-status-pill{
     display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;
     letter-spacing:.02em;text-transform:uppercase;border:1px solid transparent;white-space:nowrap;
@@ -932,8 +729,6 @@
   #scanFakturModal .sfm-grid.compact .sfm-fld-sales{flex:0 0 auto}
   #scanFakturModal .sfm-grid.compact .sfm-fld-jenis{flex:0 0 auto}
   #scanFakturModal .sfm-grid.compact .sfm-fld-pill{margin-left:auto;align-self:center;padding-top:6px}
-  #scanFakturModal .sfm-grid.compact .sfm-produk-list-full{flex:1 1 100%;font-size:11.5px;color:#64748b;font-weight:500;line-height:1.35;margin-top:-2px}
-  html[data-theme="dark"] #scanFakturModal .sfm-grid.compact .sfm-produk-list-full{color:#94a3b8}
   #scanFakturModal .sfm-total{background:#fff3cd;padding:5px 12px;border-radius:6px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid #f3d97a;min-height:0}
   #scanFakturModal .sfm-total label{color:#7c5a00;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin:0}
   #scanFakturModal .sfm-total b{font-size:15px;color:#172033;font-weight:700;line-height:1.2}
@@ -961,9 +756,6 @@
   html[data-theme="dark"] #scanFakturModal .sfm-sec-box{border-color:#334155}
   html[data-theme="dark"] #scanFakturModal .sfm-sec-box.um{background:#0b2a27;border-color:#115e59}
   #scanFakturModal .sfm-badge{display:inline-block;background:rgba(220,53,69,.15);color:#b91c2c;font-size:9px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;text-transform:uppercase;letter-spacing:.03em;vertical-align:middle}
-  #scanFakturModal .sfm-tgl-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
-  #scanFakturModal .sfm-tgl-row .sfm-tgl-main{min-width:0;flex:1}
-  #scanFakturModal .sfm-tgl-row .sfm-produk-pill{flex:0 0 auto;align-self:center;margin-top:2px}
   #scanFakturModal .sfm-produk-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
   #scanFakturModal .sfm-produk-pill.fitri{background:#ffedd5;color:#9a3412;border:1px solid #fdba74}
   #scanFakturModal .sfm-produk-pill.rupa{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
@@ -1019,9 +811,6 @@
   html[data-theme="dark"] main#appMain{background:#0f172a}
   html[data-theme="dark"] .app-frame-wrap iframe{background:#0f172a}
   html[data-theme="dark"] .scan-wrap{background:#0f172a;color:#e2e8f0}
-  html[data-theme="dark"] .scan-tabs button{background:#1e293b;color:#cbd5e1;border-color:#475569}
-  html[data-theme="dark"] .scan-tabs button.active{background:#1e3a5f;color:#93c5fd;border-color:#334155}
-  html[data-theme="dark"] .scan-tabs button:hover{background:#1e3a5f;border-color:#60a5fa}
   html[data-theme="dark"] #btnScanData{background:#1e3a5f;color:#93c5fd;border-color:#334155}
   html[data-theme="dark"] #btnScanData:hover{background:#254a75;border-color:#3b5f8a}
   html[data-theme="dark"] .scan-filters select,
@@ -1048,12 +837,8 @@
   html[data-theme="dark"] #fltCariSumberData:focus{
     border-color:#475569!important;box-shadow:0 0 0 2px rgba(51,65,85,.45)!important;
   }
-  html[data-theme="dark"] .scan-summary .card{background:#1e293b;border-color:#334155}
-  html[data-theme="dark"] .scan-summary small{color:#94a3b8}
-  html[data-theme="dark"] .scan-summary b{color:#f1f5f9}
   html[data-theme="dark"] main#appMain{background:#0f172a!important}
   html[data-theme="dark"] .scan-panel{background:#0f172a!important}
-  html[data-theme="dark"] .scan-table-wrap{background:#0f172a!important;border-color:#334155}
   html[data-theme="dark"] .scan-table-wrap-multi{background:#0f172a!important;border-color:#334155}
   html[data-theme="dark"] .scan-table{background:#0f172a!important;color:#e2e8f0!important}
   html[data-theme="dark"] .scan-table th{background:#1e3a5f!important;color:#fff!important;border-color:#1e3a5f}
@@ -1126,8 +911,6 @@
   html[data-theme="dark"] *::-webkit-scrollbar-thumb{background:#334155;border-radius:8px;border:2px solid #0f172a}
   html[data-theme="dark"] *::-webkit-scrollbar-thumb:hover{background:#475569}
   html[data-theme="dark"] *::-webkit-scrollbar-corner{background:#0f172a}
-  html[data-theme="dark"] .kandidat-bulk{background:#450a0a;border-color:#7f1d1d;color:#fecaca}
-  html[data-theme="dark"] .kandidat-nol-bar{background:#431407;border-color:#9a3412;color:#fed7aa}
   html[data-theme="dark"] #backupMenuPanel{background:#1e293b;color:#e2e8f0}
   html[data-theme="dark"] #backupMenuPanel button{background:#0f172a;color:#e2e8f0;border-color:#475569}
   html[data-theme="dark"] #backupMenuPanel button.primary{background:#2563eb;border-color:#2563eb;color:#fff}
@@ -1165,10 +948,6 @@
   html[data-theme="dark"] #btnExportSumberData:hover{
     background:#1a3f30!important;border-color:#225c42!important;color:#bbf7d0!important;
   }
-  html[data-theme="dark"] .kandidat-bar-row .btn-kandidat-reset,
-  html[data-theme="dark"] .btn-kandidat-reset{background:#1e293b!important;color:#e2e8f0!important;border-color:#475569!important}
-  html[data-theme="dark"] .kandidat-bar-row .btn-kandidat-reset:hover,
-  html[data-theme="dark"] .btn-kandidat-reset:hover{background:#334155!important}
   html[data-theme="dark"] .scan-badge-belum-jt{background:#14532d!important;color:#bbf7d0!important}
   html[data-theme="dark"] .scan-badge-overdue{background:#450a0a!important;color:#fecaca!important}
   html[data-theme="dark"] .scan-status-pill.lunas{background:#14532d!important;color:#bbf7d0!important;border-color:#166534!important}
@@ -1853,12 +1632,6 @@ function renderScanRingkasan(){
   // Jangan merujuk variabel 'filtered' di Ringkasan; variabel tersebut tidak ada di scope ini.
   // Ringkasan memakai 'rows' hasil scan sebagai sumber data.
 
-  // Bulan sumber yang tampil sekarang mengikuti pilihan Ringkasan.
-  const selectedMonthText=id=>{
-    const el=document.getElementById(id);
-    const vals=el ? [...el.selectedOptions].map(o=>o.value).filter(Boolean) : [];
-    return vals.length ? vals.map(fmtMonthKey).join(' + ') : 'Semua bulan';
-  };
   const sourceMonths=(arr, getter)=>{
     const set=new Set();
     arr.forEach(r=>{
@@ -2405,14 +2178,6 @@ function buildDthTypoIndex(dthRaw){
   return idx;
 }
 
-function scanIdentityKey(r){
-  return [
-    normScan(r && r.faktur),
-    normScanIdentity(r && r.customer),
-    normScanIdentity(r && r.alamat),
-    normScanIdentity(r && r.sales)
-  ].join('||');
-}
 
 function monthKeyFromDate(v){
   const d=parseScanDate(v);
@@ -3383,100 +3148,9 @@ function updateNolBar(){
   }
 }
 
-/** Toggle tampilan khusus kelompok nominal Rp 0 (tidak menghapus data). */
-function toggleKelompokNol(){
-  const mode = scanResults.tidakViewMode || 'normal';
-  if(mode === 'nol'){
-    scanResults.tidakViewMode = 'normal';
-    scanResults.modeKandidatMinus = false;
-  } else {
-    scanResults.tidakViewMode = 'nol';
-    scanResults.modeKandidatMinus = false;
-  }
-  applyScanFilters();
-  const box = document.getElementById('scanTidakTable');
-  if(box) box.scrollIntoView({behavior:'smooth', block:'nearest'});
-  const n = (scanResults.tidak || []).length;
-  const msg = (scanResults.tidakViewMode === 'nol')
-    ? ('Menampilkan ' + n.toLocaleString('id-ID') + ' faktur nominal Rp 0 (kelompok terpisah, tidak dihapus).')
-    : 'Kembali ke daftar utama (nominal Rp 0 disembunyikan).';
-  if(typeof showToast==='function') showToast(msg);
-}
 
-function cariKandidatBatal(){
-  // Pastikan berada di sub-tab Penjualan-Tidak Ada UM
-  const subBtn = Array.from(document.querySelectorAll('#scanSubTabs button'))
-    .find(b => (b.getAttribute('onclick')||'').includes('scan-tidak-ada'));
-  if(subBtn) switchScanSubTab(subBtn, 'scan-tidak-ada');
 
-  const inp = document.getElementById('fltCariKandidat');
-  if(inp) inp.value = '';
 
-  function selesaiTampil(){
-    // Mode kandidat: baris MINUS atau nominal Rp 0
-    scanResults.modeKandidatMinus = true;
-    scanResults.tidakViewMode = 'kandidat';
-    applyScanFilters();
-    const n = (scanResults.tidak || []).length;
-    const box = document.getElementById('scanTidakTable');
-    if(box) box.scrollIntoView({behavior:'smooth', block:'nearest'});
-    const msg = n === 0
-      ? 'Tidak ditemukan kandidat batal (tidak ada faktur minus / nominal Rp 0 di Penjualan-Tidak Ada UM).'
-      : ('Ditemukan ' + n.toLocaleString('id-ID') + ' kandidat batal (baris minus atau nominal Rp 0). Bisa tandai semua sekaligus, atau klik nomor faktur satu per satu.');
-    if(typeof showToast==='function') showToast(msg); else alert(msg);
-  }
-
-  if(!scanResults.scanned){
-    const btn = document.getElementById('btnCariKandidatBatal');
-    if(btn){ btn.disabled = true; btn.innerHTML = '<span class="ico">🔍</span> Mencari...'; }
-    window.__afterScanCariKandidat = function(){
-      window.__afterScanCariKandidat = null;
-      if(btn){ btn.disabled = false; btn.innerHTML = '<span class="ico">🔍</span> Cari Kandidat Batal'; }
-      selesaiTampil();
-    };
-    scanDataRun();
-    return;
-  }
-  selesaiTampil();
-}
-
-/** Tandai SEMUA kandidat (yang sedang tampil) sebagai BATAL sekaligus */
-function tandaiSemuaKandidatBatal(){
-  const list = scanResults.tidak || [];
-  if(!list.length){
-    if(typeof showToast==='function') showToast('Tidak ada kandidat untuk ditandai.');
-    return;
-  }
-  const ok = confirm(
-    'Tandai ' + list.length.toLocaleString('id-ID') + ' faktur sebagai BATAL?\n\n' +
-    'Semua faktur di daftar yang tampil akan disembunyikan dari Penjualan-Tidak Ada UM dan diberi badge BATAL di Rekap Penjualan.\n\n' +
-    'Tindakan ini disimpan di browser (bisa dibatalkan per-faktur lewat modal). Data tidak dihapus permanen.'
-  );
-  if(!ok) return;
-
-  let n = 0;
-  list.forEach(x=>{
-    if(x.faktur && addBatal(x.faktur)) n++;
-  });
-  applyScanFilters();
-  try{ applyBatalHighlightToPenjualanIframe(); }catch(e){}
-  if(typeof showToast==='function'){
-    showToast(n.toLocaleString('id-ID') + ' faktur ditandai BATAL.');
-  } else {
-    alert(n + ' faktur ditandai BATAL.');
-  }
-}
-
-function resetModeKandidatMinus(){
-  // Kembali ke tampilan normal: nominal Rp 0 tetap dikelompokkan (disembunyikan)
-  scanResults.modeKandidatMinus = false;
-  scanResults.tidakViewMode = 'normal';
-  ['fltCariKandidat','fltStatusJT','fltSalesTidak','fltDiDTH'].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el) el.value='';
-  });
-  applyScanFilters();
-}
 
 /* Cache ringan hasil deteksi bulan (diisi oleh initScanMonthDropdown()).
    Dipakai juga oleh scanDataRun() agar tidak perlu memindai ulang penRaw
@@ -3933,10 +3607,6 @@ function populateSumberDataList(){
   const norm = v => String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g,' ');
   const faktur = v => norm(v).replace(/[^a-z0-9]/g,'');
   const num = v => scanNum(v);
-  const dateKey = v => {
-    const d=parseScanDate(v); if(!d) return '';
-    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  };
   const getFaktur = r => faktur(r.faktur || r.noFaktur || r.no_faktur);
 
   // Index tiap sumber berdasarkan No. Faktur -> O(1) lookup per baris,
@@ -4268,74 +3938,9 @@ function applySumberDataFilters(){
   updateGearMenu();
 }
 
-/** Toggle filter khusus: hanya baris Penjualan Ada + UM Kosong (prioritas cek manual). */
-function togglePenAdaUmKosong(){
-  if(!scanResults) scanResults = {};
-  const turningOn = !scanResults.penAdaUmKosong;
-  scanResults.penAdaUmKosong = turningOn;
-  if(turningOn){
-    scanResults.penAdaUmKosongTempo = false;
-    scanResults.penAdaUmKosongCash = false;
-    scanResults.arTitip = false;
-    scanResults.penKosongSemua = false;
-    scanResults.umMismatchOnly = false;
-  }
-  scanPage.sumberData = 1;
-  applySumberDataFilters();
-  renderSumberDataTable();
-}
 
-/** Toggle filter khusus: hanya baris Penjualan Ada (Tempo) + UM Kosong (prioritas cek manual). */
-function togglePenAdaUmKosongTempo(){
-  if(!scanResults) scanResults = {};
-  const turningOn = !scanResults.penAdaUmKosongTempo;
-  scanResults.penAdaUmKosongTempo = turningOn;
-  if(turningOn){
-    scanResults.penAdaUmKosong = false;
-    scanResults.penAdaUmKosongCash = false;
-    scanResults.arTitip = false;
-    scanResults.penKosongSemua = false;
-    scanResults.umMismatchOnly = false;
-  }
-  scanPage.sumberData = 1;
-  applySumberDataFilters();
-  renderSumberDataTable();
-}
 
-/** Toggle filter khusus: hanya baris Penjualan Ada (Cash) + UM Kosong (prioritas cek manual). */
-function togglePenAdaUmKosongCash(){
-  if(!scanResults) scanResults = {};
-  const turningOn = !scanResults.penAdaUmKosongCash;
-  scanResults.penAdaUmKosongCash = turningOn;
-  if(turningOn){
-    scanResults.penAdaUmKosong = false;
-    scanResults.penAdaUmKosongTempo = false;
-    scanResults.arTitip = false;
-    scanResults.penKosongSemua = false;
-    scanResults.umMismatchOnly = false;
-  }
-  scanPage.sumberData = 1;
-  applySumberDataFilters();
-  renderSumberDataTable();
-}
 
-/** Toggle filter khusus: hanya baris yang No.Fakturnya cocok tapi Customer/Alamat/Sales
- *  di Uang Masuk beda dari Penjualan — indikasi salah ketik No Faktur di sisi Uang Masuk. */
-function toggleUmMismatch(){
-  if(!scanResults) scanResults = {};
-  const turningOn = !scanResults.umMismatchOnly;
-  scanResults.umMismatchOnly = turningOn;
-  if(turningOn){
-    scanResults.penAdaUmKosong = false;
-    scanResults.penAdaUmKosongTempo = false;
-    scanResults.penAdaUmKosongCash = false;
-    scanResults.arTitip = false;
-    scanResults.penKosongSemua = false;
-  }
-  scanPage.sumberData = 1;
-  applySumberDataFilters();
-  renderSumberDataTable();
-}
 
 function updateUmMismatchBtn(filteredCount){
   const btn = document.getElementById('btnUmMismatch');
@@ -4407,31 +4012,6 @@ function updatePenAdaUmKosongCashBtn(filteredCount){
   }
 }
 
-/** Toggle filter khusus: hanya baris AR berstatus BAYAR TITIP. */
-function toggleArTitip(){
-  if(!scanResults) scanResults = {};
-  const turningOn = !scanResults.arTitip;
-  scanResults.arTitip = turningOn;
-  // Saling eksklusif dengan filter khusus lain agar tidak membingungkan
-  if(turningOn){
-    scanResults.penAdaUmKosong = false;
-    scanResults.penAdaUmKosongTempo = false;
-    scanResults.penAdaUmKosongCash = false;
-    scanResults.penKosongSemua = false;
-    scanResults.umMismatchOnly = false;
-  }
-  scanPage.sumberData = 1;
-  applySumberDataFilters();
-  renderSumberDataTable();
-  if(turningOn){
-    try{
-      const list = scanResults.sumberData || [];
-      const sisa = list.reduce((n,r)=>n+(r.ar && r.ar.sisa!=null ? Number(r.ar.sisa)||0 : 0),0);
-      const bayar = list.reduce((n,r)=>n+(r.ar && r.ar.bayar!=null ? Number(r.ar.bayar)||0 : 0),0);
-      showToast('AR Bayar Titip: '+list.length.toLocaleString('id-ID')+' faktur · sudah bayar '+rupiahScan(bayar)+' · sisa '+rupiahScan(sisa));
-    }catch(e){}
-  }
-}
 
 function updateArTitipBtn(filteredCount){
   const btn = document.getElementById('btnArTitip');
@@ -4446,22 +4026,6 @@ function updateArTitipBtn(filteredCount){
   }
 }
 
-/** Toggle: Penjualan ada, tapi UM + DTH + AR semuanya kosong. */
-function togglePenKosongSemua(){
-  if(!scanResults) scanResults = {};
-  const turningOn = !scanResults.penKosongSemua;
-  scanResults.penKosongSemua = turningOn;
-  if(turningOn){
-    scanResults.penAdaUmKosong = false;
-    scanResults.penAdaUmKosongTempo = false;
-    scanResults.penAdaUmKosongCash = false;
-    scanResults.arTitip = false;
-    scanResults.umMismatchOnly = false;
-  }
-  scanPage.sumberData = 1;
-  applySumberDataFilters();
-  renderSumberDataTable();
-}
 
 function updatePenKosongSemuaBtn(filteredCount){
   const btn = document.getElementById('btnPenKosongSemua');
@@ -5161,80 +4725,8 @@ function exportRowsToExcel(rows, sheetName, fileLabel){
   if(typeof showToast==='function') showToast('Excel berhasil diunduh ('+rows.length.toLocaleString('id-ID')+' baris).');
 }
 
-function exportAdaExcel(){
-  if(!scanExportGuard()) return;
-  const rows=(scanResults.ada||[]).map((r,i)=>({
-    'No': i+1,
-    'No Faktur': r.faktur||'',
-    'Tanggal': formatScanDate(r.tanggal),
-    'JT': scanJt(r.tanggal),
-    'Sales': r.sales||'',
-    'Customer': r.customer||'',
-    'Alamat': r.alamat||'',
-    'Produk': (r.produkKategori==='FITRI'?'Fitri':r.produkKategori==='RUPA_RUPA'?'Rupa Rupa':r.produkKategori==='CAMPURAN'?'Campuran':'')+(r.produkList&&r.produkList.length?(' ('+r.produkList.join(', ')+')'):''),
-    'Pembayaran': r.pembayaran||'',
-    'Nominal Faktur': scanNum(r.total),
-    'Nominal UM': scanNum(r.um&&r.um.total),
-    'Selisih': scanNum(r.selisih),
-    'Jenis UM': (r.um&&r.um.jenis)||'',
-    'Tgl UM': formatScanDate(r.um&&r.um.tanggal),
-    'Status': ({lunas:'LUNAS',titip:'TITIP',beda:'NOMINAL BEDA'})[scanStatusAda(r)],
-    'Catatan': r.typoFaktur
-      ? ('TYPO FAKTUR - No Faktur Penjualan: '+(r.faktur||'')+' | No Faktur di UM: '+(r.typoFakturUM||'')+' (No Faktur tidak sama, dicocokkan otomatis via Customer+Nominal+Tanggal)')
-      : (r.identityMismatch
-        ? ('IDENTITAS BEDA - No Faktur & Customer cocok, tapi '+(r.identityDetail&&r.identityDetail.alamat<0.6?'Alamat ':'')+(r.identityDetail&&r.identityDetail.sales<0.6?'Sales ':'')+'di Uang Masuk berbeda dari Penjualan. Cek manual.')
-        : '')
-  }));
-  exportRowsToExcel(rows, 'Penjualan-Ada di UM', 'Scan_Penjualan_Ada_di_UM');
-}
 
-function exportTidakExcel(){
-  if(!scanExportGuard()) return;
-  const dthMap=scanResults.dthByFaktur;
-  const rows=(scanResults.tidak||[]).map((r,i)=>{
-    const isTempo=isPembayaranTempo(r.pembayaran);
-    const jt=isTempo?getJatuhTempo(r.tanggal):null;
-    const st=statusJatuhTempo(r);
-    let statusLabel='-';
-    if(st && st.type==='belum') statusLabel='Belum JT';
-    else if(st && st.type==='overdue') statusLabel='Overdue '+st.hari+' hari';
-    const dthHit=scanDthMatchForPenjualan(r);
-    const diDth = dthHit
-      ? ('Ada' + (dthHit.typo ? ' (TYPO)' : '') + (dthHit.row && dthHit.row.tanggal ? (' ('+formatScanDate(dthHit.row.tanggal)+')') : ''))
-      : (scanResults.dthLoaded ? 'Tidak' : '?');
-    return {
-      'No': i+1,
-      'No Faktur': r.faktur||'',
-      'Tanggal': formatScanDate(r.tanggal),
-      'Jatuh Tempo': jt?formatScanDate(jt):'',
-      'Status JT': statusLabel,
-      'Di DTH?': diDth,
-      'Sales': r.sales||'',
-      'Customer': r.customer||'',
-      'Alamat': r.alamat||'',
-      'Produk': (r.produkKategori==='FITRI'?'Fitri':r.produkKategori==='RUPA_RUPA'?'Rupa Rupa':r.produkKategori==='CAMPURAN'?'Campuran':'')+(r.produkList&&r.produkList.length?(' ('+r.produkList.join(', ')+')'):''),
-      'Pembayaran': r.pembayaran||'',
-      'Nominal Faktur': scanNum(r.total),
-      'Ada Baris Minus': fakturHasMinus(r.faktur) ? 'YA' : ''
-    };
-  });
-  exportRowsToExcel(rows, 'Penjualan-Tidak Ada UM', 'Scan_Penjualan_Tidak_Ada_UM');
-}
 
-function exportUmOnlyExcel(){
-  if(!scanExportGuard()) return;
-  const rows=(scanResults.umOnly||[]).map((r,i)=>({
-    'No': i+1,
-    'No Faktur': r.faktur||'',
-    'Tgl UM': formatScanDate(r.tanggal),
-    'Sales': r.sales||'',
-    'Customer': r.customer||'',
-    'Alamat': r.alamat||'',
-    'Jenis UM': r.jenis||'',
-    'Nominal UM': scanNum(r.total)
-  }));
-  exportRowsToExcel(rows, 'UM-Tidak Ada di Penjualan', 'Scan_UM_Tidak_Ada_di_Penjualan');
-}
 
 /* ===== Modal Detail Faktur (untuk sub-tab "Penjualan-Tidak Ada UM") =====
    Saat nomor faktur di-klik, modal terbuka berisi:
