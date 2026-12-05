@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Laporan Uang Masuk Harian</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- ExcelJS tidak dimuat di awal; dimuat saat tombol ekspor ditekan (lihat loadExcelJS) -->
 <style>
 
   :root{
@@ -393,14 +393,15 @@ let searchQuery = '';
 /* ==========================================================================
    INDEXEDDB (Dexie) — struktur serupa Rekap Penjualan
    ========================================================================== */
-const IDB_SUPPORTED = (() => {
+// Dievaluasi saat initDB() (setelah script defer selesai), bukan saat parsing.
+function isIDBSupported(){
   try { return typeof indexedDB !== 'undefined' && typeof Dexie !== 'undefined'; }
   catch(e){ return false; }
-})();
+}
 let db = null, useIDB = false;
 
 async function initDB(){
-  if (!IDB_SUPPORTED) return;
+  if (!isIDBSupported()) return;
   try {
     db = new Dexie('rekapUangMasuk_v1');
     db.version(1).stores({
@@ -434,7 +435,9 @@ async function loadFromIDB(){
       await db.tx.bulkDelete(invalidIds);
     }
     records = all.filter(isValidTransactionRecord);
-    await saveMetaMonths();
+    // meta ditulis ulang hanya jika ada data yang dibersihkan
+    // (ingestRecords & confirmDelete sudah memanggil saveMetaMonths sendiri)
+    if(invalidIds.length) await saveMetaMonths();
   } catch(e){
     console.warn('loadFromIDB', e);
     records = [];
@@ -452,7 +455,7 @@ async function saveMetaMonths(){
    WEB WORKER — parsing Excel berat di background
    ========================================================================== */
 const WORKER_SRC = `
-self.importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+self.importScripts('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
 
 function toNum(v){
   if(v === null || v === undefined || v === '') return 0;
@@ -1014,11 +1017,28 @@ function exportExcel(){
   toast('File ' + fname + ' berhasil diunduh (sesuai filter).', 'ok');
 }
 
+/** Muat ExcelJS hanya saat dibutuhkan */
+let _excelJsPromise = null;
+function loadExcelJS(){
+  if(typeof ExcelJS !== 'undefined') return Promise.resolve();
+  if(_excelJsPromise) return _excelJsPromise;
+  _excelJsPromise = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    sc.onload = () => resolve();
+    sc.onerror = () => { _excelJsPromise = null; reject(new Error('gagal memuat ExcelJS')); };
+    document.head.appendChild(sc);
+  });
+  return _excelJsPromise;
+}
+
 /** Excel Rekap per Tanggal — siap cetak (judul, border, format angka, total, atur halaman) */
 async function exportRekapTanggalPrint(){
   const rows = rekapTanggal();
   if(!rows.length){ toast('Tidak ada data untuk diunduh.', 'err'); return; }
-  if(typeof ExcelJS === 'undefined'){ toast('Library Excel belum termuat, coba lagi saat online.', 'err'); return; }
+  toast('Menyiapkan file Excel…');
+  try { await loadExcelJS(); }
+  catch(e){ toast('Library Excel belum termuat, coba lagi saat online.', 'err'); return; }
 
   const periode = filterDate ? tglId(filterDate)
                 : filterMonth ? bulanNama(filterMonth)
@@ -1454,7 +1474,7 @@ function toast(msg, type){
 /* ==========================================================================
    BOOT — restore dari IndexedDB
    ========================================================================== */
-(async function boot(){
+async function boot(){
   await initDB();
   if (useIDB){
     await loadFromIDB();
@@ -1470,7 +1490,10 @@ function toast(msg, type){
       : 'Mode memori — data hilang saat refresh.';
   }
   renderAll();
-})();
+}
+// script defer (Dexie, SheetJS) sudah dieksekusi sebelum DOMContentLoaded
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
 </script>
 
 <script>
