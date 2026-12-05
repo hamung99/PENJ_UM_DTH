@@ -356,9 +356,9 @@ html[data-theme="dark"] .vrow.gstart td{border-top-color:#64748b}
   <div id="summary" style="display:none">
     <div class="kpis">
       <div class="kpi"><small>TOTAL FAKTUR</small><b id="f">0</b></div>
-      <div class="kpi"><small>PRODUK</small><b id="p">0</b></div>
-      <div class="kpi"><small>TOTAL QTY</small><b id="q">0</b></div>
-      <div class="kpi"><small>TOTAL PENJUALAN</small><b id="s">Rp 0</b></div>
+      <div class="kpi"><small>TOTAL NOMINAL PENJUALAN</small><b id="s">Rp 0</b></div>
+      <div class="kpi"><small>TOTAL HPP</small><b id="h">Rp 0</b></div>
+      <div class="kpi"><small>TOTAL PROFIT</small><b id="pr">Rp 0</b></div>
     </div>
   </div>
 
@@ -1487,9 +1487,13 @@ function build(data){
 
 function updateSummary(){
   document.getElementById('f').textContent  = (R.faktur||0).toLocaleString('id-ID');
-  document.getElementById('p').textContent  = (R.produkCount||0).toLocaleString('id-ID');
-  document.getElementById('q').textContent  = (R.qty||0).toLocaleString('id-ID');
   document.getElementById('s').textContent  = rp(R.sales || 0);
+  document.getElementById('h').textContent  = rp(R.hpp || 0);
+  const prEl = document.getElementById('pr');
+  if (prEl){
+    prEl.textContent = rp(R.profit || 0);
+    prEl.style.color = (R.profit || 0) < 0 ? '#dc2626' : '';
+  }
 }
 
 let activeSubTab = 's0';
