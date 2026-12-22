@@ -4134,7 +4134,48 @@ function getArStatusBadge(ar){
   return arPos ? '<span style="display:inline-block;background:'+pc.bg+';color:'+pc.fg+';border:1px solid '+pc.bd+';padding:1px 6px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.02em">'+escScan(arPos)+'</span>' : '';
 }
 
+/* ===== Kartu ringkasan (bisa disembunyikan) ===== */
+let _sdKartuTampil=true;
+try{ _sdKartuTampil=localStorage.getItem('sdKartu')!=='0'; }catch(e){}
+function toggleKartu(){
+  _sdKartuTampil=!_sdKartuTampil;
+  try{ localStorage.setItem('sdKartu',_sdKartuTampil?'1':'0'); }catch(e){}
+  renderKartu();
+}
+function renderKartu(){
+  const tabel=document.getElementById('scanSumberDataTable'); if(!tabel) return;
+  let box=document.getElementById('sdKartuBox');
+  if(!box){ box=document.createElement('div'); box.id='sdKartuBox'; tabel.parentNode.insertBefore(box,tabel); }
+  if(!scanResults || !scanResults.scanned){ box.innerHTML=''; return; }
+  const bulan=[...((document.getElementById('fltBulanPenj')||{}).selectedOptions||[])].map(o=>o.value).filter(Boolean);
+  const sales=normScan((document.getElementById('fltSales')||{}).value||'');
+  const bayar=normScan(scanBayarQuick||'');
+  const rows=(scanResults.sumberDataAll||[]).filter(r=>r.rowType==='gabungan'
+    && (!bulan.length || bulan.includes(monthKeyFromDate(r.tanggal)))
+    && (!sales || normScan(r.sales)===sales)
+    && (!bayar || normScan(r.pembayaran)===bayar));
+  sdMuatTanda();
+  const jml=(list,f)=>list.reduce((n,r)=>n+f(r),0);
+  const nom=r=>scanNum(r.nominalFaktur);
+  const belum=rows.filter(r=>sdSisa(r)>0), lambat=belum.filter(sdLambat);
+  const angka=v=>Math.round(v).toLocaleString('id-ID');
+  const kartu=(judul,nilai,ket,warna)=>'<div style="flex:1 1 170px;border:1px solid #cbd5e1;border-left:4px solid '+warna+';border-radius:8px;padding:5px 10px">'
+    +'<div style="font-size:10px;font-weight:700;opacity:.7">'+judul+'</div>'
+    +'<div style="font-size:17px;font-weight:700">'+angka(nilai)+'</div>'
+    +'<div style="font-size:10px;opacity:.7">'+ket+'</div></div>';
+  const total=jml(rows,nom), sisa=jml(belum,sdSisa);
+  const ket=bulan.length?bulan.map(monthLabel).join(', '):'semua bulan dimuat';
+  box.innerHTML='<button type="button" class="btn-reset" style="margin:2px 0 4px" onclick="toggleKartu()">'+(_sdKartuTampil?'▲ Sembunyikan kartu':'▼ Tampilkan kartu')+'</button>'
+    +(_sdKartuTampil?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">'
+      +kartu('TOTAL PENJUALAN',total,angka(rows.length)+' faktur · '+ket,'#1e3a8a')
+      +kartu('SUDAH DIBAYAR / DITUTUP',total-sisa,'total penjualan dikurangi sisa','#15803d')
+      +kartu('SISA BELUM LUNAS',sisa,angka(belum.length)+' faktur','#b45309')
+      +kartu('LEWAT JATUH TEMPO',jml(lambat,sdSisa),angka(lambat.length)+' faktur','#dc2626')
+      +'</div>':'');
+}
+
 function renderSumberDataTable(){
+  renderKartu();
   const container=document.getElementById('scanSumberDataTable'); if(!container)return;
   const allData=scanResults.sumberData||[];
   if(!allData.length){
