@@ -1027,6 +1027,7 @@
   .scan-panel,#scanSumberDataTable{min-width:0!important;max-width:100%;overflow:auto}
   .scan-meta-row{flex-wrap:wrap!important;max-width:100%}
   .scan-meta-row .scan-filters{flex-wrap:wrap!important}
+  .btn-bayar-toggle.bayar-semua.active{background:#1e3a5f!important;border-color:#1e3a5f!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -1146,6 +1147,7 @@
           <div class="fg fg-bayar-toggle">
             <label>&nbsp;</label>
             <div class="payment-toggle-group">
+              <button type="button" class="btn-bayar-toggle bayar-semua active" id="btnBayarSemua" onclick="toggleBayarQuick('')" title="Cash dan Tempo">SEMUA</button>
               <button type="button" class="btn-bayar-toggle bayar-cash" id="btnBayarCash" onclick="toggleBayarQuick('CASH')" title="Tampilkan hanya transaksi CASH">CASH</button>
               <button type="button" class="btn-bayar-toggle bayar-tempo" id="btnBayarTempo" onclick="toggleBayarQuick('TEMPO')" title="Tampilkan hanya transaksi TEMPO">TEMPO</button>
             </div>
@@ -1719,6 +1721,8 @@ function toggleBayarQuick(val){
 function updateBayarQuickButtons(){
   const bc=document.getElementById('btnBayarCash');
   const bt=document.getElementById('btnBayarTempo');
+  const bs=document.getElementById('btnBayarSemua');
+  if(bs) bs.classList.toggle('active', !scanBayarQuick);
   if(bc) bc.classList.toggle('active', scanBayarQuick==='CASH');
   if(bt) bt.classList.toggle('active', scanBayarQuick==='TEMPO');
 }
@@ -4156,10 +4160,10 @@ function renderKartu(){
   const bulan=[...((document.getElementById('fltBulanPenj')||{}).selectedOptions||[])].map(o=>o.value).filter(Boolean);
   const sales=normScan((document.getElementById('fltSales')||{}).value||'');
   const bayar=normScan(scanBayarQuick||'');
-  const rows=(scanResults.sumberDataAll||[]).filter(r=>r.rowType==='gabungan'
+  const semuaBayar=(scanResults.sumberDataAll||[]).filter(r=>r.rowType==='gabungan'
     && (!bulan.length || bulan.includes(monthKeyFromDate(r.tanggal)))
-    && (!sales || normScan(r.sales)===sales)
-    && (!bayar || normScan(r.pembayaran)===bayar));
+    && (!sales || normScan(r.sales)===sales));
+  const rows=semuaBayar.filter(r=>!bayar || normScan(r.pembayaran)===bayar);
   sdMuatTanda();
   const jml=(list,f)=>list.reduce((n,r)=>n+f(r),0);
   const nom=r=>scanNum(r.nominalFaktur);
@@ -4177,6 +4181,10 @@ function renderKartu(){
       +kartu('TOTAL PENJUALAN',total,angka(rows.length)+' faktur · '+ket,'#1e3a8a')
       +kartu('SUDAH DIBAYAR / DITUTUP',total-sisa,'total penjualan dikurangi sisa','#15803d')
       +kartu('SISA BELUM LUNAS',sisa,angka(belum.length)+' faktur','#b45309')
+      +['CASH','TEMPO'].map(jenis=>{
+        const list=semuaBayar.filter(r=>(jenis==='TEMPO')===isPembayaranTempo(r.pembayaran) && sdSisa(r)>0);
+        return kartu('SISA '+jenis,jml(list,sdSisa),angka(list.length)+' faktur',jenis==='CASH'?'#0284c7':'#db2777');
+      }).join('')
       +kartu('LEWAT JATUH TEMPO',jml(lambat,sdSisa),angka(lambat.length)+' faktur','#dc2626')
       +'</div>':'');
 }
