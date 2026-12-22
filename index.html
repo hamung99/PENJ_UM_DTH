@@ -2060,27 +2060,10 @@ function sumberDataFindTypoSuggestion(p, umRaw){
 /* ===== Index typo 1-edit untuk DTH (dibangun sekali saat SCAN) =====
    Lookup No Faktur Penjualan → kandidat DTH jadi O(1), bukan O(M).
    Varian: exact + hapus 1 char + ganti 1 char + sisip 1 char. */
-function oneEditVariantsScan(s, alphabet){
-  const out=[];
-  const L=s.length;
-  // hapus 1 karakter
-  for(let i=0;i<L;i++) out.push(s.slice(0,i)+s.slice(i+1));
-  // ganti 1 karakter
-  for(let i=0;i<L;i++){
-    const left=s.slice(0,i), right=s.slice(i+1), orig=s.charAt(i);
-    for(let k=0;k<alphabet.length;k++){
-      const c=alphabet.charAt(k);
-      if(c===orig) continue;
-      out.push(left+c+right);
-    }
-  }
-  // sisip 1 karakter
-  for(let i=0;i<=L;i++){
-    const left=s.slice(0,i), right=s.slice(i);
-    for(let k=0;k<alphabet.length;k++){
-      out.push(left+alphabet.charAt(k)+right);
-    }
-  }
+function oneEditVariantsScan(s){
+  // Cukup "hapus 1 karakter": typo ganti/kurang/lebih tetap bertemu di kunci yang sama.
+  const out=[s];
+  for(let i=0;i<s.length;i++) out.push(s.slice(0,i)+s.slice(i+1));
   return out;
 }
 
@@ -2143,38 +2126,15 @@ function ensureDthTypoIndex(){
 
 function buildDthTypoIndex(dthRaw){
   const idx=new Map();
-  const alphabetSet=new Set('0123456789');
-  const items=[];
-  const list=dthRaw||[];
-  for(let i=0;i<list.length;i++){
-    const d=list[i];
+  (dthRaw||[]).forEach(d=>{
     const f=normScan(d && d.faktur);
-    if(!f) continue;
-    items.push({f,d});
-    for(let j=0;j<f.length;j++) alphabetSet.add(f.charAt(j));
-  }
-  // Jaga-jaga huruf A-Z (No Faktur kadang alfanumerik)
-  const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  for(let i=0;i<AZ.length;i++) alphabetSet.add(AZ.charAt(i));
-  const alphabet=[...alphabetSet].join('');
-
-  function addKey(key, d){
-    let arr=idx.get(key);
-    if(!arr){ arr=[]; idx.set(key, arr); }
-    // Hindari duplikat objek yang sama di list kandidat
-    if(arr.length===0 || arr[arr.length-1]!==d){
-      // cek cepat: push jika belum ada (list kandidat per key biasanya kecil)
-      for(let t=0;t<arr.length;t++){ if(arr[t]===d) return; }
+    if(!f) return;
+    new Set(oneEditVariantsScan(f)).forEach(key=>{
+      let arr=idx.get(key);
+      if(!arr) idx.set(key, arr=[]);
       arr.push(d);
-    }
-  }
-
-  for(let i=0;i<items.length;i++){
-    const f=items[i].f, d=items[i].d;
-    addKey(f, d); // exact
-    const variants=oneEditVariantsScan(f, alphabet);
-    for(let v=0;v<variants.length;v++) addKey(variants[v], d);
-  }
+    });
+  });
   return idx;
 }
 
@@ -2535,7 +2495,7 @@ function resetScanFilters(){
   if(btnPks){ btnPks.classList.remove('active'); btnPks.innerHTML = '⚠ Penjualan · Tanpa UM/DTH/AR'; }
   const btnUmm = document.getElementById('btnUmMismatch');
   if(btnUmm){ btnUmm.classList.remove('active'); btnUmm.innerHTML = '🚩 UM Beda Customer/Alamat/Sales'; }
-  applyScanFilters();
+  scheduleScanFilters(0);
   try{ updateGearMenu(); }catch(e){}
   try{ updateScanFilterMenuState(); }catch(e){}
   if(typeof showToast==='function') showToast('Filter & pencarian direset.');
@@ -2595,7 +2555,7 @@ function scanDthMatchForPenjualan(pen){
 
     // Prioritas 2: typo 1-edit via index lazy — O(1). Tanpa full-scan fallback.
     const idx=ensureDthTypoIndex();
-    const pool=(idx && idx.get(fk)) || null;
+    const pool=[...new Set(oneEditVariantsScan(fk).flatMap(k=>(idx && idx.get(k)) || []))];
     if(!pool || !pool.length) return null;
 
     const kandidat=[];
