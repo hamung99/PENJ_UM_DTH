@@ -3650,7 +3650,8 @@ function populateSumberDataList(){
     const dthHits = dthIdx.map.get(k) || [];
     const arHits  = arIdx.map.get(k)  || [];
     const p   = penHits[0] || null;
-    const dth = dthHits[0] || null;
+    const dthTime = x => { const d=parseScanDate(x.tanggal||x.tanggal_dropping); return d?d.getTime():0; };
+    const dth = dthHits.reduce((a,b)=>!a||dthTime(b)>dthTime(a)?b:a, null);
     const ar  = arHits.find(x=>String(x.status||'').trim().toUpperCase()==='BAYAR TITIP') || arHits[0] || null;
     const penNom  = penHits.reduce((n,x)=>n+num(x.total),0);
     const umTotal = umHits.reduce((n,x)=>n+num(x.total),0);
