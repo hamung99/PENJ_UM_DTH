@@ -1163,9 +1163,10 @@
           <div class="fg fg-btn">
             <label>&nbsp;</label>
             <span style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><button type="button" class="btn-reset" onclick="resetScanFilters()">Reset</button>
-            <button type="button" class="btn-reset" style="background:#b45309;border-color:#b45309;color:#fff;font-weight:700" onclick="showBelumBayar()" id="btnBelumBayar" title="Belum ada Uang Masuk + DTH terakhir">Belum Bayar</button>
+            
             <select id="fltTagih" aria-label="Jenis tagihan" style="height:28px" onchange="showBelumBayar()">
-              <option value="">Semua belum lunas</option>
+              <option value="">Semua faktur</option>
+              <option value="semua">Semua belum lunas</option>
               <option value="lambat">Lewat JT - Utuh + Titip</option>
               <option value="lambat_utuh">Lewat JT - Utuh</option>
               <option value="lambat_titip">Lewat JT - Titip</option>
@@ -1783,6 +1784,7 @@ function setGearFilter(key){
   const flag=GEAR_FLAG[key]; if(!flag) return;
   if(scanResults.tagihMode){ scanResults.tagihMode=false; scanResults.penAdaUmKosong=false; }
   const turningOn=!scanResults[flag];
+  document.getElementById('fltTagih').value='';
   Object.values(GEAR_FLAG).forEach(f=>{ scanResults[f]=false; });
   scanResults.penAdaUmKosongTempo=false; scanResults.penAdaUmKosongCash=false; scanResults.umMismatchOnly=false;
   scanResults[flag]=turningOn;
@@ -1800,6 +1802,7 @@ function gearShowSumberData(){
 function resetGearFilter(){
   if(!scanResults) scanResults={};
   scanResults.tagihMode=false;
+  document.getElementById('fltTagih').value='';
   Object.values(GEAR_FLAG).forEach(f=>{ scanResults[f]=false; });
   scanResults.penAdaUmKosongTempo=false; scanResults.penAdaUmKosongCash=false; scanResults.umMismatchOnly=false;
   scanPage.sumberData=1;
@@ -4359,6 +4362,11 @@ function applyBelumBayar(){
 }
 function showBelumBayar(){
   if(scanBusy) return;
+  if(!document.getElementById('fltTagih').value){
+    _belumBayarPending=false;
+    if(scanResults.tagihMode){ scanResults.tagihMode=false; scanResults.penAdaUmKosong=false; scanPage.sumberData=1; applySumberDataFilters(); renderSumberDataTable(); }
+    return;
+  }
   if(scanResults.scanned && scanResults.dthLoaded){ applyBelumBayar(); return; }
   _belumBayarPending=true;
   scanDataRun(true);
