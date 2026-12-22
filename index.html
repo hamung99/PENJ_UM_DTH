@@ -3782,6 +3782,7 @@ function populateSumberDataList(){
  * + tombol khusus Penjualan Ada · UM Kosong ke tabel Sumber Data.
  */
 function applySumberDataFilters(){
+  sdMuatTanda();
   const all = scanResults.sumberDataAll || [];
   if(!all.length){ scanResults.sumberData = []; try{updateGearMenu();}catch(e){} updatePenAdaUmKosongBtn(0); updatePenAdaUmKosongTempoBtn(0); updatePenAdaUmKosongCashBtn(0); updateArTitipBtn(0); updatePenKosongSemuaBtn(0); updateUmMismatchBtn(0); return; }
 
@@ -3853,6 +3854,7 @@ function applySumberDataFilters(){
   if(onlyPenAdaUmKosong && scanResults.tagihMode){
     out = out.filter(sdLolosTagih);
   } else if(onlyPenAdaUmKosong){
+    out = out.filter(r => !_sdTutup.has(String(r.noFaktur||'').trim()));
     out = out.filter(r=>{
       const hasPen = r.rowType === 'gabungan' || !!(r.noFaktur && (r.nominalFaktur || r.pembayaran || r.customer || r.alamat || r.sales));
       return hasPen && !r.um;
@@ -4321,7 +4323,12 @@ function showBelumBayar(){
   scanDataRun(true);
 }
 
+// Faktur yang ditandai manual LUNAS / BATAL tidak punya sisa lagi
+let _sdTutup=null;
+function sdMuatTanda(){ _sdTutup=new Set([...getLunasSet(), ...getBatalSet()]); }
 function sdSisa(r){
+  if(!_sdTutup) sdMuatTanda();
+  if(_sdTutup.has(String(r.noFaktur||'').trim())) return 0;
   if(r.um && umKetLabels(r.um.ket).some(l=>l.kind==='lunas')) return 0;
   return Math.max(0, Math.round(scanNum(r.nominalFaktur) - (r.um?scanNum(r.um.nominal):0))); }
 function sdKategori(r){ const s=sdSisa(r); return !r.um ? 'UTUH' : s<=0 ? 'LUNAS' : s<1000 ? 'KURANG' : 'TITIP'; }
