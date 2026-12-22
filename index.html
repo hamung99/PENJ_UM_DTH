@@ -2380,7 +2380,12 @@ function fillScanUmMonthDropdown(values){
   const box=document.getElementById('fltBulanUmOptions');
   if(!el || !box) return;
   const selected=[...el.selectedOptions].map(o=>o.value).filter(Boolean);
-  const keep=selected.filter(v=>values.includes(v)).slice(0,6);
+  let keep=selected.filter(v=>values.includes(v)).slice(0,6);
+  // Default sekali saja: 3 bulan terakhir
+  if(!el.dataset.defaulted && values.length){
+    el.dataset.defaulted='1';
+    if(!keep.length) keep=[...values].sort().slice(-3);
+  }
   el.innerHTML=values.map(v=>'<option value="'+escScan(v)+'">'+escScan(monthLabel(v))+'</option>').join('');
   el.querySelectorAll('option').forEach(o=>{o.selected=keep.includes(o.value);});
   box.innerHTML=values.map(v=>{
@@ -2475,6 +2480,15 @@ function resetScanFilters(){
   document.querySelectorAll('#fltBulanUmOptions input[type=checkbox]').forEach(x=>x.checked=false);
   updateScanUmMonthButton();
   // Matikan tombol khusus filter Sumber Data
+  ['fltBulanPenj','fltBulanUM'].forEach(id=>{
+    const sel=document.getElementById(id); if(!sel) return;
+    const last3=[...sel.options].map(o=>o.value).filter(Boolean).sort().slice(-3);
+    [...sel.options].forEach(o=>{ o.selected=last3.includes(o.value); });
+    const boxId=id==='fltBulanUM'?'fltBulanUmOptions':'fltBulanPenjOptions';
+    document.querySelectorAll('#'+boxId+' input[type=checkbox]').forEach(x=>{ x.checked=last3.includes(x.value); });
+  });
+  updateScanMonthButton();
+  updateScanUmMonthButton();
   if(scanResults){
     scanResults.penAdaUmKosong = false;
     scanResults.penAdaUmKosongTempo = false;
@@ -2500,7 +2514,8 @@ function resetScanFilters(){
   if(btnPks){ btnPks.classList.remove('active'); btnPks.innerHTML = '⚠ Penjualan · Tanpa UM/DTH/AR'; }
   const btnUmm = document.getElementById('btnUmMismatch');
   if(btnUmm){ btnUmm.classList.remove('active'); btnUmm.innerHTML = '🚩 UM Beda Customer/Alamat/Sales'; }
-  scheduleScanFilters(0);
+  _scanFilterPending=true;
+  flushScanFilters();
   try{ updateGearMenu(); }catch(e){}
   try{ updateScanFilterMenuState(); }catch(e){}
   if(typeof showToast==='function') showToast('Filter & pencarian direset.');
@@ -3140,11 +3155,11 @@ function initScanMonthDropdown(){
         // Auto-pilih bulan terakhir HANYA jika belum ada pilihan user sama sekali
         const picked=(typeof getUiPenMonths==='function')?getUiPenMonths():[];
         if(!picked.length){
-          const last=sorted[sorted.length-1];
+          const last3=sorted.slice(-3);
           const el=document.getElementById('fltBulanPenj');
-          if(el){ [...el.options].forEach(o=>{ o.selected=(o.value===last); }); }
+          if(el){ [...el.options].forEach(o=>{ o.selected=last3.includes(o.value); }); }
           document.querySelectorAll('#fltBulanPenjOptions input[type="checkbox"]').forEach(cb=>{
-            cb.checked=(cb.value===last);
+            cb.checked=last3.includes(cb.value);
           });
           if(typeof updateScanMonthButton==='function') updateScanMonthButton();
         }
