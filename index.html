@@ -2488,6 +2488,7 @@ function populateScanFilterOptions(){
 }
 
 function resetScanFilters(){
+  _sdKartuPilih='';
   ['fltSales','fltBulanUM','fltCariKandidat','fltCariSumberData','fltCariScan',
    'fltStatusJT','fltSalesTidak','fltDiDTH','fltProdukTidak','fltProdukSumberData','fltTanggalSumberData',
    'fltTagih','fltSalesAda','fltJenisUmAda','fltProdukAda','fltStatusAda','fltSalesUmOnly','fltJenisUmOnly'
@@ -3941,6 +3942,8 @@ function applySumberDataFilters(){
     });
   }
 
+  if(_sdKartuPilih) out = out.filter(r => r.rowType==='gabungan' && sdLolosKartu(r));
+
   scanResults.sumberData = out;
   updatePenAdaUmKosongBtn(out.length);
   updatePenAdaUmKosongTempoBtn(out.length);
@@ -4154,6 +4157,22 @@ function toggleKartu(){
   try{ localStorage.setItem('sdKartu',_sdKartuTampil?'1':'0'); }catch(e){}
   renderKartu();
 }
+let _sdKartuPilih='';
+function sdLolosKartu(r){
+  if(_sdKartuPilih==='dibayar') return scanNum(r.nominalFaktur)-sdSisa(r)>0;
+  if(sdSisa(r)<=0) return false;
+  if(_sdKartuPilih==='cash') return !isPembayaranTempo(r.pembayaran);
+  if(_sdKartuPilih==='tempo') return isPembayaranTempo(r.pembayaran);
+  return _sdKartuPilih!=='lambat' || sdLambat(r);
+}
+function pilihKartu(k){
+  _sdKartuPilih=(k===_sdKartuPilih||k==='total')?'':k;
+  if((_sdKartuPilih==='cash'&&scanBayarQuick==='TEMPO')||(_sdKartuPilih==='tempo'&&scanBayarQuick==='CASH')){
+    scanBayarQuick=''; updateBayarQuickButtons(); updateScanFilterMenuState();
+  }
+  scanPage.sumberData=1;
+  applySumberDataFilters(); renderSumberDataTable();
+}
 function renderKartu(){
   const tabel=document.getElementById('scanSumberDataTable'); if(!tabel) return;
   let box=document.getElementById('sdKartuBox');
@@ -4171,7 +4190,7 @@ function renderKartu(){
   const nom=r=>scanNum(r.nominalFaktur);
   const belum=rows.filter(r=>sdSisa(r)>0), lambat=belum.filter(sdLambat);
   const angka=v=>Math.round(v).toLocaleString('id-ID');
-  const kartu=(judul,nilai,ket,warna)=>'<div style="flex:1 1 170px;border:1px solid #cbd5e1;border-left:4px solid '+warna+';border-radius:8px;padding:5px 10px">'
+  const kartu=(kunci,judul,nilai,ket,warna)=>'<div role="button" tabindex="0" title="Klik untuk menampilkan datanya di tabel" onclick="pilihKartu(\''+kunci+'\')" onkeydown="if(event.key===\'Enter\')this.click()" style="cursor:pointer;'+(_sdKartuPilih===kunci?'box-shadow:0 0 0 2px '+warna+';':'')+'flex:1 1 170px;border:1px solid #cbd5e1;border-left:4px solid '+warna+';border-radius:8px;padding:5px 10px">'
     +'<div style="font-size:10px;font-weight:700;opacity:.7">'+judul+'</div>'
     +'<div style="font-size:17px;font-weight:700">'+angka(nilai)+'</div>'
     +'<div style="font-size:10px;opacity:.7">'+ket+'</div></div>';
@@ -4180,14 +4199,14 @@ function renderKartu(){
   const tombol=document.getElementById('btnKartu');
   if(tombol) tombol.textContent=_sdKartuTampil?'Sembunyikan Kartu':'Tampilkan Kartu';
   box.innerHTML=(_sdKartuTampil?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">'
-      +kartu('TOTAL PENJUALAN',total,angka(rows.length)+' faktur · '+ket,'#1e3a8a')
-      +kartu('SUDAH DIBAYAR / DITUTUP',total-sisa,'total penjualan dikurangi sisa','#15803d')
-      +kartu('SISA BELUM LUNAS',sisa,angka(belum.length)+' faktur','#b45309')
+      +kartu('total','TOTAL PENJUALAN',total,angka(rows.length)+' faktur · '+ket,'#1e3a8a')
+      +kartu('dibayar','SUDAH DIBAYAR / DITUTUP',total-sisa,'total penjualan dikurangi sisa','#15803d')
+      +kartu('belum','SISA BELUM LUNAS',sisa,angka(belum.length)+' faktur','#b45309')
       +['CASH','TEMPO'].map(jenis=>{
         const list=semuaBayar.filter(r=>(jenis==='TEMPO')===isPembayaranTempo(r.pembayaran) && sdSisa(r)>0);
-        return kartu('SISA '+jenis,jml(list,sdSisa),angka(list.length)+' faktur',jenis==='CASH'?'#0284c7':'#db2777');
+        return kartu(jenis.toLowerCase(),'SISA '+jenis,jml(list,sdSisa),angka(list.length)+' faktur',jenis==='CASH'?'#0284c7':'#db2777');
       }).join('')
-      +kartu('LEWAT JATUH TEMPO',jml(lambat,sdSisa),angka(lambat.length)+' faktur','#dc2626')
+      +kartu('lambat','LEWAT JATUH TEMPO',jml(lambat,sdSisa),angka(lambat.length)+' faktur','#dc2626')
       +'</div>':'');
 }
 
