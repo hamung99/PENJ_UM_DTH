@@ -504,7 +504,7 @@
   /* Lebar proporsional — tanggal sempit (dd/mm/yy), ket UM/DTH/AR lebih lega */
   .scan-table-multi col.c-no{width:28px}
   .scan-table-multi col.c-tgl{width:42px}
-  .scan-table-multi col.c-jt{width:42px}
+  .scan-table-multi col.c-jt{width:66px}
   .scan-table-multi col.c-faktur{width:82px}
   .scan-table-multi col.c-sales{width:40px}
   .scan-table-multi col.c-nom{width:68px}
@@ -518,7 +518,7 @@
   .scan-table-multi col.c-um-tag{width:68px}
   .scan-table-multi col.c-um-nom{width:68px}
   .scan-table-multi col.c-um-ket{width:160px}
-  .scan-table-multi col.c-dth-tgl{width:58px}
+  .scan-table-multi col.c-dth-tgl{width:72px}
   .scan-table-multi col.c-dth-ket{width:120px}
   .scan-table-multi col.c-ar-tgl{width:58px}
   .scan-table-multi col.c-ar-ket{width:280px}
@@ -1160,6 +1160,7 @@
           <div class="fg fg-btn">
             <label>&nbsp;</label>
             <button type="button" class="btn-reset" onclick="resetScanFilters()">Reset</button>
+            <button type="button" class="btn-reset" style="background:#b45309;border-color:#b45309;color:#fff;font-weight:700" onclick="showBelumBayar()" title="Belum ada Uang Masuk + DTH terakhir">Belum Bayar</button>
           </div>
         </div>
         <div class="fg fg-btn" id="metaExportWrap" style="display:flex">
@@ -3429,6 +3430,7 @@ function scanDataRun(withDthAr){
       catch(e){ console.error('applyScanFilters gagal', e); }
 
       finishScan();
+      if(_belumBayarPending){ _belumBayarPending=false; applyBelumBayar(); }
       try{ if(typeof window.__afterScanCariKandidat==='function') window.__afterScanCariKandidat(); }catch(e){}
 
     } catch(err){
@@ -4184,7 +4186,7 @@ function renderSumberDataTable(){
     const _nmSel=function(v){ if(v===null||v===undefined||v==='') return 0; if(typeof v==='number') return isFinite(v)?v:0; return scanNum(String(v))||0; };
     const umSelisih = um ? (_nmSel(um.tagihan)-_nmSel(um.nominal)) : 0;
     const trSel = Math.abs(umSelisih)>=0.5;
-    html+='<tr'+(trSel?' class="sd-selisih" title="Tagihan UM ≠ Nominal UM — selisih '+rupiahScan(umSelisih)+'"':'')+'><td class="pen-no">'+(no++)+'</td><td class="pen-tgl">'+(tglShow?formatScanDate(tglShow):'')+'</td><td class="pen-jt">'+scanJt(tglShow)+'</td><td class="pen-faktur" title="'+esc(fkDisp)+'">'+fkCell+'</td><td class="pen-sales" title="'+esc(row.sales)+'">'+esc(row.sales)+'</td><td class="pen-nom num">'+nomCell+'</td><td class="pen-bayar">'+bayarCell+'</td><td class="pen-produk">'+esc(produkCell)+'</td><td class="pen-cust" title="'+esc(row.customer)+'">'+esc(row.customer)+'</td><td class="pen-alamat" title="'+esc(row.alamat)+'">'+esc(row.alamat)+'</td><td class="um-tgl">'+(um?formatScanDate(um.tanggal):'')+'</td><td class="um-faktur'+(um&&mm&&mm.severity==='high'?' um-faktur-bad':'')+'" title="'+esc(um&&um.faktur?um.faktur:'')+'">'+(um&&um.faktur?esc(um.faktur):'')+'</td><td class="um-sales" title="'+(um&&um.sales?esc(um.sales):'')+'">'+(um&&um.sales?esc(um.sales):'')+'</td><td class="um-tag num">'+(um&&um.tagihan?rupiahScan(um.tagihan):'')+'</td><td class="um-nom num">'+(um?rupiahScan(um.nominal):'')+'</td><td class="'+umKetCls+'" title="'+umKetTitle+'">'+umKetBody+'</td><td class="dth-tgl">'+(dth?formatScanDate(dth.tanggal):'')+'</td><td class="dth-ket" title="'+esc(dth?dth.keterangan:'')+'">'+(dth?badge('ADA','dth')+' '+esc(dth.keterangan):'')+'</td><td class="ar-tgl">'+(ar?formatScanDate(ar.tanggal):'')+'</td><td class="ar-ket"'+(ar?' style="cursor:pointer" onclick="openFakturModal(\'sumberData\','+absIdx+')"':'')+' title="'+esc(ar?arKetFull(ar)+' (klik untuk detail)':'')+'">'+(ar?getArStatusBadge(ar)+' '+esc(arKetFull(ar)):'')+'</td></tr>';
+    html+='<tr'+(trSel?' class="sd-selisih" title="Tagihan UM ≠ Nominal UM — selisih '+rupiahScan(umSelisih)+'"':'')+'><td class="pen-no">'+(no++)+'</td><td class="pen-tgl">'+(tglShow?formatScanDate(tglShow):'')+'</td><td class="pen-jt">'+scanJt(tglShow)+sdTelat(tglShow,row)+'</td><td class="pen-faktur" title="'+esc(fkDisp)+'">'+fkCell+'</td><td class="pen-sales" title="'+esc(row.sales)+'">'+esc(row.sales)+'</td><td class="pen-nom num">'+nomCell+'</td><td class="pen-bayar">'+bayarCell+'</td><td class="pen-produk">'+esc(produkCell)+'</td><td class="pen-cust" title="'+esc(row.customer)+'">'+esc(row.customer)+'</td><td class="pen-alamat" title="'+esc(row.alamat)+'">'+esc(row.alamat)+'</td><td class="um-tgl">'+(um?formatScanDate(um.tanggal):'')+'</td><td class="um-faktur'+(um&&mm&&mm.severity==='high'?' um-faktur-bad':'')+'" title="'+esc(um&&um.faktur?um.faktur:'')+'">'+(um&&um.faktur?esc(um.faktur):'')+'</td><td class="um-sales" title="'+(um&&um.sales?esc(um.sales):'')+'">'+(um&&um.sales?esc(um.sales):'')+'</td><td class="um-tag num">'+(um&&um.tagihan?rupiahScan(um.tagihan):'')+'</td><td class="um-nom num">'+(um?rupiahScan(um.nominal):'')+'</td><td class="'+umKetCls+'" title="'+umKetTitle+'">'+umKetBody+'</td><td class="dth-tgl">'+(dth?formatScanDate(dth.tanggal):'')+sdSejakDth(row)+'</td><td class="dth-ket" title="'+esc(dth?dth.keterangan:'')+'">'+(dth?badge('ADA','dth')+' '+esc(dth.keterangan):'')+'</td><td class="ar-tgl">'+(ar?formatScanDate(ar.tanggal):'')+'</td><td class="ar-ket"'+(ar?' style="cursor:pointer" onclick="openFakturModal(\'sumberData\','+absIdx+')"':'')+' title="'+esc(ar?arKetFull(ar)+' (klik untuk detail)':'')+'">'+(ar?getArStatusBadge(ar)+' '+esc(arKetFull(ar)):'')+'</td></tr>';
   });
   html+='</tbody></table>'; container.innerHTML=html; renderPager('pager-sumber-data','sumberData',allData.length);
 }
@@ -4435,6 +4437,37 @@ function exportSumberDataExcel(){
 }
 
 /* Jatuh Tempo = Tgl Faktur + 12 hari (format dd/mm/yy) */
+/* ===== BELUM BAYAR: telat & sejak DTH terakhir ===== */
+let _belumBayarPending=false;
+function sdSubText(text,color){ return '<div style="font-size:10px;font-weight:700;color:'+color+'">'+text+'</div>'; }
+function sdTelat(tgl,row){
+  const d=parseScanDate(tgl);
+  if(!d || row.um || row.rowType!=='gabungan' || !isPembayaranTempo(row.pembayaran)) return '';
+  const n=daysBetween(new Date(d.getFullYear(),d.getMonth(),d.getDate()+12), new Date());
+  return n>0 ? sdSubText('telat '+n+' hr','#dc2626') : '';
+}
+function sdSejakDth(row){
+  if(row.um || row.rowType!=='gabungan' || !scanResults.dthLoaded) return '';
+  const d=row.dth && parseScanDate(row.dth.tanggal);
+  if(!d) return sdSubText('belum DTH','#b45309');
+  const n=daysBetween(d,new Date());
+  return sdSubText(n>0 ? n+' hr lalu' : (n===0?'hari ini':'jadwal'),'#6d28d9');
+}
+function applyBelumBayar(){
+  Object.values(GEAR_FLAG).forEach(f=>{ scanResults[f]=false; });
+  scanResults.penAdaUmKosongTempo=false; scanResults.penAdaUmKosongCash=false; scanResults.umMismatchOnly=false;
+  scanResults.penAdaUmKosong=true;
+  scanPage.sumberData=1;
+  applySumberDataFilters();
+  gearShowSumberData();
+}
+function showBelumBayar(){
+  if(scanBusy) return;
+  if(scanResults.scanned && scanResults.dthLoaded){ applyBelumBayar(); return; }
+  _belumBayarPending=true;
+  scanDataRun(true);
+}
+
 function scanJt(v){
   const d=parseScanDate(v);
   if(!d) return '';
