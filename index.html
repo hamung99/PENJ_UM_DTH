@@ -1190,7 +1190,7 @@
           </div>
           <button type="button" id="btnScanData" onclick="scanDataRun(false)" title="Wajib pilih Bulan Penjualan dulu (maks. 6 bulan). Mode ringan: hanya Penjualan &amp; Uang Masuk (DTH &amp; AR tidak dibaca).">SCAN DATA</button>
           <button type="button" class="btn-sub-tab" id="btnScanDthAr" onclick="scanDthArRun()" title="Tambahkan pembacaan DTH &amp; Rekap AR ke hasil scan (lebih berat — klik hanya jika perlu)">+ DTH &amp; AR</button>
-          <button type="button" class="btn-sub-tab active" id="btnSumberTab" onclick="switchScanSubTab(this,'scan-sumber-data')" title="Gabungan 4 sumber: Penjualan, UM, DTH, AR">Sumber Data</button>
+          <button type="button" class="btn-sub-tab" id="btnKartu" onclick="toggleKartu()">Kartu</button>
           <div class="scan-gear-wrap" id="scanGearWrap">
             <button type="button" class="btn-scan-gear" id="btnScanGear" onclick="toggleScanGearMenu(event)" title="Opsi Scan Data" aria-label="Opsi Scan Data">⚙️</button>
             <div class="scan-gear-menu" id="scanGearMenu" onclick="event.stopPropagation()">
@@ -1222,6 +1222,7 @@
               </div>
               <div class="gm-sep"></div>
               <div class="gm-title gm-title-solo">Lihat</div>
+              <button type="button" class="gm-item gm-plain gear-menu-action" id="btnSumberTab" onclick="switchScanSubTab(this,'scan-sumber-data'); closeScanGearMenu();">📋 Tabel Sumber Data</button>
               <button type="button" class="gm-item gm-plain gear-menu-action btn-ringkasan-scan" id="btnScanRingkasan" onclick="switchScanSubTab(this,'scan-ringkasan'); closeScanGearMenu();" title="Tampilkan ringkasan hasil Scan Data"><span class="gm-ico">📊</span><span class="gm-label">Ringkasan</span></button>
               <div class="gm-sep"></div>
               <div class="gm-title gm-title-solo">Ekspor</div>
@@ -4141,6 +4142,7 @@ function getArStatusBadge(ar){
 /* ===== Kartu ringkasan (bisa disembunyikan) ===== */
 let _sdKartuTampil=true;
 try{ _sdKartuTampil=localStorage.getItem('sdKartu')!=='0'; }catch(e){}
+(function(){ const t=document.getElementById('btnKartu'); if(t) t.textContent=_sdKartuTampil?'Sembunyikan Kartu':'Tampilkan Kartu'; })();
 function toggleKartu(){
   _sdKartuTampil=!_sdKartuTampil;
   try{ localStorage.setItem('sdKartu',_sdKartuTampil?'1':'0'); }catch(e){}
@@ -4169,8 +4171,9 @@ function renderKartu(){
     +'<div style="font-size:10px;opacity:.7">'+ket+'</div></div>';
   const total=jml(rows,nom), sisa=jml(belum,sdSisa);
   const ket=bulan.length?bulan.map(monthLabel).join(', '):'semua bulan dimuat';
-  box.innerHTML='<button type="button" class="btn-reset" style="margin:2px 0 4px" onclick="toggleKartu()">'+(_sdKartuTampil?'▲ Sembunyikan kartu':'▼ Tampilkan kartu')+'</button>'
-    +(_sdKartuTampil?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">'
+  const tombol=document.getElementById('btnKartu');
+  if(tombol) tombol.textContent=_sdKartuTampil?'Sembunyikan Kartu':'Tampilkan Kartu';
+  box.innerHTML=(_sdKartuTampil?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">'
       +kartu('TOTAL PENJUALAN',total,angka(rows.length)+' faktur · '+ket,'#1e3a8a')
       +kartu('SUDAH DIBAYAR / DITUTUP',total-sisa,'total penjualan dikurangi sisa','#15803d')
       +kartu('SISA BELUM LUNAS',sisa,angka(belum.length)+' faktur','#b45309')
