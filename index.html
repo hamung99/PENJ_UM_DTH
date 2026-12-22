@@ -3734,7 +3734,7 @@ function populateSumberDataList(){
     }
   }catch(e){ console.warn('Sumber Data: lookup Penjualan lintas bulan gagal', e); }
 
-  scanResults.sumberDataAll = rows.sort((a,b)=>(b.sortDate.getTime()||0)-(a.sortDate.getTime()||0));
+  scanResults.sumberDataAll = rows.sort((a,b)=>(a.sortDate.getTime()||Infinity)-(b.sortDate.getTime()||Infinity)||0);
   try{ populateSumberDateOptions(); }catch(e){}
   applySumberDataFilters();
 }
