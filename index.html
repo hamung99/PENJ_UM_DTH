@@ -1019,6 +1019,11 @@
   html[data-theme="dark"] .btn-sub-tab.active{border-color:#14b8a6}
 
 
+  /* Toolbar Scan Data tidak boleh terpotong di layar sempit */
+  .scan-wrap{width:100%;max-width:100vw!important;min-width:0!important;box-sizing:border-box}
+  .scan-panel,#scanSumberDataTable{min-width:0!important;max-width:100%;overflow:auto}
+  .scan-meta-row{flex-wrap:wrap!important;max-width:100%}
+  .scan-meta-row .scan-filters{flex-wrap:wrap!important}
 </style>
 </head>
 <body>
