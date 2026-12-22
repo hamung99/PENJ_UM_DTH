@@ -3916,7 +3916,7 @@ function applySumberDataFilters(){
     const _typoSet = gearTypoSet();
     out = out.filter(r => r.rowType==='gabungan' && gearRowIsCuriga(r,_typoSet));
   }
-  if(fBulanUM.length && !onlyPenAdaUmKosong && !onlyPenAdaUmKosongTempo && !onlyPenAdaUmKosongCash && !onlyPenKosongSemua && !onlyUmCuriga){
+  if(fBulanUM.length && !_sdKartuPilih && !onlyPenAdaUmKosong && !onlyPenAdaUmKosongTempo && !onlyPenAdaUmKosongCash && !onlyPenKosongSemua && !onlyUmCuriga){
     const set = new Set(fBulanUM);
     // Saat mencari (No Faktur/Toko/Sales), faktur yang BELUM punya UM sama sekali tetap ditampilkan
     // supaya hasil pencarian tidak hilang hanya karena filter Bulan UM.
