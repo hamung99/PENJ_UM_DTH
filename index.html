@@ -1167,6 +1167,7 @@
             <select id="fltTagih" aria-label="Jenis tagihan" style="height:28px" onchange="showBelumBayar()">
               <option value="">Semua faktur</option>
               <option value="semua">Semua belum lunas</option>
+              <option value="belum">Belum JT - Utuh + Titip</option>
               <option value="lambat">Lewat JT - Utuh + Titip</option>
               <option value="lambat_utuh">Lewat JT - Utuh</option>
               <option value="lambat_titip">Lewat JT - Titip</option>
@@ -4389,6 +4390,7 @@ function sdLolosTagih(r){
   const v=(document.getElementById('fltTagih')||{}).value||'semua';
   if(r.rowType!=='gabungan' || sdSisa(r)<=0) return false;
   if(v.startsWith('lambat') && !sdLambat(r)) return false;
+  if(v==='belum' && (!isPembayaranTempo(r.pembayaran) || sdLambat(r))) return false;
   if(v.endsWith('utuh')) return !r.um;
   if(v.endsWith('titip')) return !!r.um;
   return true;
