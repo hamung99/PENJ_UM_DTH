@@ -1101,7 +1101,7 @@
                 <div class="scan-month-dropdown" id="scanMonthPenjDropdown">
                   <button type="button" class="scan-month-btn" id="fltBulanPenjBtn" onclick="toggleScanMonthDropdown(event)">Semua bulan</button>
                   <div class="scan-month-menu" id="fltBulanPenjMenu">
-                    <div class="scan-month-help">Pilih maksimal 3 bulan</div>
+                    <div class="scan-month-help">Pilih maksimal 6 bulan</div>
                     <div id="fltBulanPenjOptions"></div>
                   </div>
                   <select id="fltBulanPenj" multiple hidden></select>
@@ -1127,7 +1127,7 @@
                 <div class="scan-month-dropdown" id="scanMonthUmDropdown">
                   <button type="button" class="scan-month-btn" id="fltBulanUmBtn" onclick="toggleScanUmMonthDropdown(event)">Semua bulan UM</button>
                   <div class="scan-month-menu" id="fltBulanUmMenu">
-                    <div class="scan-month-help">Pilih maksimal 2 bulan</div>
+                    <div class="scan-month-help">Pilih maksimal 6 bulan</div>
                     <div id="fltBulanUmOptions"></div>
                   </div>
                   <select id="fltBulanUM" multiple hidden></select>
@@ -1168,7 +1168,7 @@
             <div class="bar"></div>
             <div class="bar"></div>
           </div>
-          <button type="button" id="btnScanData" onclick="scanDataRun(false)" title="Wajib pilih Bulan Penjualan dulu (maks. 3 bulan). Mode ringan: hanya Penjualan &amp; Uang Masuk (DTH &amp; AR tidak dibaca).">SCAN DATA</button>
+          <button type="button" id="btnScanData" onclick="scanDataRun(false)" title="Wajib pilih Bulan Penjualan dulu (maks. 6 bulan). Mode ringan: hanya Penjualan &amp; Uang Masuk (DTH &amp; AR tidak dibaca).">SCAN DATA</button>
           <button type="button" class="btn-sub-tab" id="btnScanDthAr" onclick="scanDthArRun()" title="Tambahkan pembacaan DTH &amp; Rekap AR ke hasil scan (lebih berat — klik hanya jika perlu)">+ DTH &amp; AR</button>
           <button type="button" class="btn-sub-tab active" id="btnSumberTab" onclick="switchScanSubTab(this,'scan-sumber-data')" title="Gabungan 4 sumber: Penjualan, UM, DTH, AR">Sumber Data</button>
           <div class="scan-gear-wrap" id="scanGearWrap">
@@ -2302,7 +2302,7 @@ function fillScanMonthDropdown(values){
   const box=document.getElementById('fltBulanPenjOptions');
   if(!el || !box) return;
   const selected=[...el.selectedOptions].map(o=>o.value).filter(Boolean);
-  const keep=selected.filter(v=>values.includes(v)).slice(0,3);
+  const keep=selected.filter(v=>values.includes(v)).slice(0,6);
   el.innerHTML=values.map(v=>'<option value="'+escScan(v)+'">'+escScan(monthLabel(v))+'</option>').join('');
   el.querySelectorAll('option').forEach(o=>{o.selected=keep.includes(o.value);});
   box.innerHTML=values.map(v=>{
@@ -2337,9 +2337,9 @@ function onScanMonthChecked(cb){
   const el=document.getElementById('fltBulanPenj');
   if(!el) return;
   const checked=[...document.querySelectorAll('#fltBulanPenjOptions input[type="checkbox"]:checked')];
-  if(checked.length>3){
+  if(checked.length>6){
     cb.checked=false;
-    alert('Maksimal 3 bulan penjualan yang dapat dipilih.');
+    alert('Maksimal 6 bulan penjualan yang dapat dipilih.');
     return;
   }
   el.querySelectorAll('option').forEach(o=>{o.selected=checked.some(c=>c.value===o.value);});
@@ -2375,7 +2375,7 @@ function fillScanUmMonthDropdown(values){
   const box=document.getElementById('fltBulanUmOptions');
   if(!el || !box) return;
   const selected=[...el.selectedOptions].map(o=>o.value).filter(Boolean);
-  const keep=selected.filter(v=>values.includes(v)).slice(0,2);
+  const keep=selected.filter(v=>values.includes(v)).slice(0,6);
   el.innerHTML=values.map(v=>'<option value="'+escScan(v)+'">'+escScan(monthLabel(v))+'</option>').join('');
   el.querySelectorAll('option').forEach(o=>{o.selected=keep.includes(o.value);});
   box.innerHTML=values.map(v=>{
@@ -2410,9 +2410,9 @@ function onScanUmMonthChecked(cb){
   const el=document.getElementById('fltBulanUM');
   if(!el) return;
   const checked=[...document.querySelectorAll('#fltBulanUmOptions input[type="checkbox"]:checked')];
-  if(checked.length>2){
+  if(checked.length>6){
     cb.checked=false;
-    alert('Maksimal 2 bulan UM yang dapat dipilih.');
+    alert('Maksimal 6 bulan UM yang dapat dipilih.');
     return;
   }
   el.querySelectorAll('option').forEach(o=>{o.selected=checked.some(c=>c.value===o.value);});
@@ -2628,7 +2628,7 @@ function flushScanFilters(){
     try{
       if(scanResults && scanResults.scanned && !scanBusy && typeof getUiPenMonths==='function'){
         const loaded=new Set(scanResults.scanMonths||[]);
-        const want=getUiPenMonths().slice(0,3);
+        const want=getUiPenMonths().slice(0,6);
         if(want.length && want.some(m=>!loaded.has(m))){
           if(typeof showToast==='function') showToast('Memuat data bulan '+want.map(m=>monthLabel(m)).join(' + ')+'…');
           scanDataRun();
@@ -3205,9 +3205,9 @@ function scanDataRun(withDthAr){
         refreshedPen=true;
         // Hanya muat bulan terpilih (maks. 3) + 1 bulan sebelumnya, BUKAN seluruh riwayat.
         const selM=(typeof getUiPenMonths==='function'?getUiPenMonths():[])
-          .map(v=>String(v||'').trim()).filter(Boolean).slice(0,3);
+          .map(v=>String(v||'').trim()).filter(Boolean).slice(0,6);
         const needM=new Set(selM);
-        // (tanpa tambahan bulan sebelumnya: hanya bulan yang dipilih, maks. 3 bulan)
+        // (tanpa tambahan bulan sebelumnya: hanya bulan yang dipilih, maks. 6 bulan)
         let fin=false, tRef=null;
         const monthsP=(typeof pw.__SCAN_GET_MONTHS==='function')
           ? Promise.resolve(pw.__SCAN_GET_MONTHS()).then(function(m){
@@ -3270,7 +3270,7 @@ function scanDataRun(withDthAr){
 
       const selectedPenMonths=(typeof getUiPenMonths==='function'?getUiPenMonths():[])
         .map(v=>String(v||'').trim()).filter(Boolean);
-      let scanMonths=selectedPenMonths.length?selectedPenMonths.slice(0,3):(activeUmMonth?[activeUmMonth]:[]);
+      let scanMonths=selectedPenMonths.length?selectedPenMonths.slice(0,6):(activeUmMonth?[activeUmMonth]:[]);
 
       if(!scanMonths.length){
         let sortedMonths=(_scanKnownMonthsCache && _scanKnownMonthsCache.length)?_scanKnownMonthsCache.slice():[];
